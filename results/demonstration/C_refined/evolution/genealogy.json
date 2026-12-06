@@ -1,0 +1,89 @@
+{
+  "P": {
+    "parent": null,
+    "birth": 0.0,
+    "region": [
+      0.0,
+      4.0
+    ],
+    "traits_at_birth": {
+      "id": "P",
+      "kind": "producer",
+      "substrate": "A",
+      "product": "B",
+      "q": 1.0,
+      "diffusion": 0.001,
+      "death": 0.07,
+      "k": 0.75,
+      "rho": 0.15,
+      "eta": 0.6,
+      "affinity": 0.2,
+      "profile": [
+        0.2,
+        0.195,
+        2
+      ]
+    },
+    "end": 1.0,
+    "status": "split",
+    "below_mass_threshold": false
+  },
+  "sp_0001": {
+    "parent": "P",
+    "birth": 1.0,
+    "region": [
+      0.008333333333333333,
+      1.3416666666666666
+    ],
+    "traits_at_birth": {
+      "id": "sp_0001",
+      "kind": "producer",
+      "substrate": "A",
+      "product": "B",
+      "q": 1.0,
+      "diffusion": 0.001,
+      "death": 0.07,
+      "k": 0.710414684623313,
+      "rho": 0.1585985350893298,
+      "eta": 0.5859569759756661,
+      "affinity": 0.18452109229474215,
+      "profile": [
+        0.2,
+        0.195,
+        2
+      ]
+    },
+    "end": null,
+    "status": "active",
+    "below_mass_threshold": false
+  },
+  "sp_0002": {
+    "parent": "P",
+    "birth": 1.0,
+    "region": [
+      2.658333333333333,
+      3.9916666666666667
+    ],
+    "traits_at_birth": {
+      "id": "sp_0002",
+      "kind": "producer",
+      "substrate": "A",
+      "product": "B",
+      "q": 1.0,
+      "diffusion": 0.001,
+      "death": 0.07,
+      "k": 0.710414684623313,
+      "rho": 0.1585985350893298,
+      "eta": 0.5859569759756661,
+      "affinity": 0.18452109229474215,
+      "profile": [
+        0.2,
+        0.195,
+        2
+      ]
+    },
+    "end": null,
+    "status": "active",
+    "below_mass_threshold": false
+  }
+}

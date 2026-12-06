@@ -1,0 +1,352 @@
+{
+  "groups": {
+    "Simulation Time": {
+      "Start Time": [
+        "T_START",
+        "num"
+      ],
+      "End Time": [
+        "T_END",
+        "num"
+      ],
+      "Saved Frame Interval": [
+        "SAVE_DT",
+        "pos"
+      ]
+    },
+    "Space": {
+      "Spatial Dimension": [
+        "DIMENSIONS",
+        "one"
+      ],
+      "Domain Lengths": [
+        "DOMAIN_LENGTHS",
+        "lengths"
+      ],
+      "Cosine Mode Range": [
+        "MODE_RANGE",
+        "modes"
+      ],
+      "Reaction Grid Points": [
+        "GRID_POINTS",
+        "grid"
+      ]
+    },
+    "Model Composition": {
+      "Free Chemicals": [
+        "CHEMICALS",
+        "chems"
+      ],
+      "Initial Populations": [
+        "POPULATIONS",
+        "pops"
+      ]
+    },
+    "Trait Evolution": {
+      "Enable Trait Evolution": [
+        "ENABLE_EVOLUTION",
+        "bool"
+      ],
+      "Trait Update Interval": [
+        "EVOLUTION_DT",
+        "pos"
+      ],
+      "Trait Update Mode": [
+        "EVOLUTION_MODE",
+        "evomode"
+      ],
+      "Random Seed": [
+        "RANDOM_SEED",
+        "intnonneg"
+      ],
+      "Trait Bounds": [
+        "TRAITS",
+        "bounds"
+      ],
+      "Noise Intensities": [
+        "SIGMA",
+        "noise"
+      ],
+      "Directed Drift by Type": [
+        "DRIFT",
+        "drift"
+      ]
+    },
+    "Spatial Speciation": {
+      "Enable Speciation": [
+        "ENABLE_SPECIATION",
+        "bool"
+      ],
+      "Active Density Threshold": [
+        "SPLIT_THRESHOLD",
+        "nonneg"
+      ],
+      "Isolation Check Interval": [
+        "SPLIT_CHECK_DT",
+        "pos"
+      ],
+      "Required Isolation Time": [
+        "SPLIT_PERSISTENCE_TIME",
+        "nonneg"
+      ],
+      "Minimum Component Mass": [
+        "SPLIT_MIN_MASS",
+        "nonneg"
+      ],
+      "Minimum Component Distance": [
+        "SPLIT_MIN_DISTANCE",
+        "nonneg"
+      ],
+      "Biomass Partition Width": [
+        "SPLIT_WIDTH",
+        "pos"
+      ],
+      "Maximum Active Populations": [
+        "MAX_ACTIVE_SPECIES",
+        "intpos"
+      ],
+      "Low Biomass Flag Threshold": [
+        "EXTINCTION_MASS",
+        "nonneg"
+      ]
+    },
+    "Trophic Dynamics": {
+      "Enable Predation": [
+        "ENABLE_PREDATION",
+        "bool"
+      ],
+      "Capture Rate Scale": [
+        "KAPPA",
+        "nonneg"
+      ],
+      "Capture Accessibility by Type": [
+        "CAPTURE",
+        "capture"
+      ]
+    },
+    "Time Integrator": {
+      "Integration Method": [
+        "METHOD",
+        "method"
+      ],
+      "Relative Error Tolerance": [
+        "RTOL",
+        "pos"
+      ],
+      "Absolute Error Tolerance": [
+        "ATOL",
+        "pos"
+      ],
+      "Maximum Solver Step": [
+        "MAX_STEP",
+        "pos"
+      ],
+      "Negative Density Tolerance": [
+        "NEGATIVE_TOL",
+        "nonneg"
+      ]
+    },
+    "Spectral Analysis and Accuracy": {
+      "Compute Equilibria and Spectrum": [
+        "RUN_SPECTRUM",
+        "bool"
+      ],
+      "Export Equations": [
+        "EXPORT_EQUATIONS",
+        "bool"
+      ],
+      "Detailed Report Modes": [
+        "SPECTRAL_MODES",
+        "indices"
+      ],
+      "Characteristic Polynomial Field Limit": [
+        "CHARPOLY_MAX_FIELDS",
+        "intnonneg"
+      ],
+      "Equilibrium Residual Tolerance": [
+        "ROOT_TOL",
+        "pos"
+      ],
+      "Equilibrium Initial Guesses": [
+        "ROOT_GUESSES",
+        "guesses"
+      ],
+      "Linear Comparison Mode": [
+        "LINEAR_MODE",
+        "harmonic"
+      ],
+      "Perturbation Amplitude": [
+        "LINEAR_AMPLITUDE",
+        "num"
+      ],
+      "Linear Comparison Duration": [
+        "LINEAR_DURATION",
+        "pos"
+      ],
+      "Run Convergence Checks": [
+        "RUN_CONVERGENCE",
+        "bool"
+      ],
+      "Convergence Mode Limits": [
+        "CONVERGENCE_MODES",
+        "levels"
+      ]
+    },
+    "Results and Visualization": {
+      "Output Directory": [
+        "OUTPUT_DIRECTORY",
+        "text"
+      ],
+      "Visualize After Run": [
+        "VISUALIZE",
+        "bool"
+      ],
+      "Display Points per Axis": [
+        "SPACE_POINTS",
+        "intpos"
+      ],
+      "Playback Frames per Second": [
+        "PLAYBACK_FPS",
+        "pos"
+      ]
+    },
+    "Visualization Export": {
+      "Export Offline HTML": [
+        "EXPORT_HTML",
+        "bool"
+      ],
+      "Export PNG Frames": [
+        "EXPORT_PNG_FRAMES",
+        "bool"
+      ],
+      "Export Summary PNG": [
+        "EXPORT_SUMMARY_PNG",
+        "bool"
+      ],
+      "PNG Frame Stride": [
+        "FRAME_STRIDE",
+        "intpos"
+      ],
+      "PNG Width in Pixels": [
+        "PNG_WIDTH",
+        "intpos"
+      ],
+      "PNG Height in Pixels": [
+        "PNG_HEIGHT",
+        "intpos"
+      ],
+      "PNG Dots per Inch": [
+        "PNG_DPI",
+        "intpos"
+      ],
+      "Color Map": [
+        "COLORMAP",
+        "text"
+      ],
+      "Show Inactive Fields": [
+        "SHOW_INACTIVE_FIELDS",
+        "bool"
+      ],
+      "Show Colorbars": [
+        "SHOW_COLORBARS",
+        "bool"
+      ],
+      "Show Frame Statistics": [
+        "SHOW_FRAME_STATISTICS",
+        "bool"
+      ],
+      "Slice Axis": [
+        "SLICE_AXIS",
+        "text"
+      ],
+      "Slice Position Fraction": [
+        "SLICE_POSITION",
+        "fraction"
+      ]
+    }
+  },
+  "records": {
+    "Chemical": {
+      "Initial Concentration": [
+        "initial",
+        "nonneg"
+      ],
+      "External Input Rate": [
+        "source",
+        "nonneg"
+      ],
+      "Chemical Loss Rate": [
+        "loss",
+        "nonneg"
+      ],
+      "Diffusion Coefficient": [
+        "diffusion",
+        "nonneg"
+      ]
+    },
+    "Population": {
+      "Population ID": [
+        "id",
+        "text"
+      ],
+      "Population Type": [
+        "kind",
+        "text"
+      ],
+      "Consumed Substrate": [
+        "substrate",
+        "text"
+      ],
+      "Released Product": [
+        "product",
+        "text"
+      ],
+      "Biomass Food Signature": [
+        "q",
+        "fraction"
+      ],
+      "Biomass Diffusion Coefficient": [
+        "diffusion",
+        "nonneg"
+      ],
+      "Biomass Loss Rate": [
+        "death",
+        "nonneg"
+      ],
+      "Substrate Uptake Rate": [
+        "k",
+        "nonneg"
+      ],
+      "Released Product Fraction": [
+        "rho",
+        "fraction"
+      ],
+      "Prey Conversion Efficiency": [
+        "eta",
+        "fraction"
+      ],
+      "Prey Affinity": [
+        "affinity",
+        "fraction"
+      ],
+      "Initial Spatial Profile": [
+        "profile",
+        "profile"
+      ]
+    },
+    "Profile": {
+      "Mean Density": [
+        "mean",
+        "nonneg"
+      ],
+      "Harmonic Amplitude": [
+        "amplitude",
+        "num"
+      ],
+      "Cosine Mode Index": [
+        "mode",
+        "harmonic"
+      ]
+    }
+  }
+}

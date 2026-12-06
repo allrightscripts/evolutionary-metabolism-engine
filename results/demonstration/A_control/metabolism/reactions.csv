@@ -1,0 +1,9 @@
+time,stage,epoch,reaction,group,rate,factors,stoichiometry
+0.0,0,0,input_A,external,0.13,[],"{""A"": 1.0}"
+0.0,0,0,loss_A,external,0.12,"[""A""]","{""A"": -1.0}"
+0.0,0,0,input_B,external,0.0,[],"{""B"": 1.0}"
+0.0,0,0,loss_B,external,0.06,"[""B""]","{""B"": -1.0}"
+0.0,0,0,uptake_P,chemical,0.75,"[""A"", ""P""]","{""A"": -1.0, ""B"": 0.0, ""P"": 1.0}"
+0.0,0,0,death_P,external,0.07,"[""P""]","{""P"": -1.0}"
+0.0,0,0,uptake_C,chemical,1.4,"[""B"", ""C""]","{""B"": -1.0, ""C"": 1.0}"
+0.0,0,0,death_C,external,0.06,"[""C""]","{""C"": -1.0}"

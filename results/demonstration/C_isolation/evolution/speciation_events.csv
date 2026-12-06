@@ -1,0 +1,2 @@
+time,since,stage_before,parent,children,l2_error,mass_error,daughter_projection_l2
+1.0,0.0,0,P,"[""sp_0001"", ""sp_0002""]",1.037587549866363e-15,8.881784197001252e-16,1.1413940264424032e-05

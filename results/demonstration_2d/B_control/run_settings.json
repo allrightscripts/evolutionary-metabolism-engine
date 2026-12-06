@@ -1,0 +1,170 @@
+{
+  "DIMENSIONS": 2,
+  "DOMAIN_LENGTHS": [
+    4.0,
+    3.0
+  ],
+  "MODE_RANGE": [
+    0,
+    4
+  ],
+  "GRID_POINTS": [
+    12,
+    11
+  ],
+  "T_START": 0.0,
+  "T_END": 4.0,
+  "SAVE_DT": 0.1,
+  "ENABLE_EVOLUTION": false,
+  "EVOLUTION_DT": 0.5,
+  "EVOLUTION_MODE": "STOCHASTIC",
+  "RANDOM_SEED": 2718,
+  "ENABLE_SPECIATION": false,
+  "SPLIT_CHECK_DT": 0.25,
+  "SPLIT_THRESHOLD": 0.15,
+  "SPLIT_PERSISTENCE_TIME": 1.0,
+  "SPLIT_MIN_MASS": 0.015,
+  "SPLIT_MIN_DISTANCE": 0.15,
+  "SPLIT_WIDTH": 0.16,
+  "MAX_ACTIVE_SPECIES": 8,
+  "ENABLE_PREDATION": false,
+  "KAPPA": 0.8,
+  "CAPTURE": {
+    "consumer": {
+      "producer": 1.0
+    }
+  },
+  "CHEMICALS": {
+    "A": {
+      "initial": 1.0,
+      "diffusion": 0.1,
+      "source": 0.13,
+      "loss": 0.12
+    },
+    "B": {
+      "initial": 0.0,
+      "diffusion": 0.08,
+      "source": 0.0,
+      "loss": 0.06
+    }
+  },
+  "POPULATIONS": [
+    {
+      "id": "P",
+      "kind": "producer",
+      "substrate": "A",
+      "product": "B",
+      "q": 1.0,
+      "diffusion": 0.008,
+      "death": 0.07,
+      "k": 0.75,
+      "rho": 0.15,
+      "eta": 0.6,
+      "affinity": 0.2,
+      "profile": [
+        0.25,
+        0.08,
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "C",
+      "kind": "consumer",
+      "substrate": "B",
+      "product": "B",
+      "q": 0.4,
+      "diffusion": 0.012,
+      "death": 0.06,
+      "k": 1.4,
+      "rho": 0.0,
+      "eta": 0.65,
+      "affinity": 0.85,
+      "profile": [
+        0.1,
+        0.0,
+        0
+      ]
+    }
+  ],
+  "TRAITS": {
+    "k": [
+      0.0,
+      3.0
+    ],
+    "rho": [
+      0.0,
+      1.0
+    ],
+    "eta": [
+      0.0,
+      1.0
+    ],
+    "affinity": [
+      0.0,
+      1.0
+    ]
+  },
+  "SIGMA": {
+    "k": 0.025,
+    "rho": 0.015,
+    "eta": 0.01,
+    "affinity": 0.02
+  },
+  "DRIFT": {},
+  "METHOD": "RK45",
+  "RTOL": 1e-07,
+  "ATOL": 1e-09,
+  "MAX_STEP": 0.08,
+  "NEGATIVE_TOL": 1e-05,
+  "EXTINCTION_MASS": 0.0,
+  "RUN_SPECTRUM": true,
+  "RUN_CONVERGENCE": false,
+  "EXPORT_EQUATIONS": true,
+  "SPECTRAL_MODES": [
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      1
+    ]
+  ],
+  "CHARPOLY_MAX_FIELDS": 5,
+  "ROOT_TOL": 1e-08,
+  "ROOT_GUESSES": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.1,
+      0.1,
+      1.0,
+      0.1
+    ],
+    [
+      0.3,
+      0.2,
+      0.3,
+      0.4
+    ]
+  ],
+  "LINEAR_MODE": [
+    1,
+    1
+  ],
+  "LINEAR_AMPLITUDE": 1e-05,
+  "LINEAR_DURATION": 0.4,
+  "CONVERGENCE_MODES": [
+    1,
+    2,
+    4
+  ],
+  "OUTPUT_DIRECTORY": "results/default"
+}

@@ -1,0 +1,3 @@
+time,stage,epoch,event,id,k,rho,eta,affinity
+0.0,0,0,initial,P,0.75,0.15,0.6,0.2
+0.0,0,0,initial,C,1.4,0.0,0.65,0.85

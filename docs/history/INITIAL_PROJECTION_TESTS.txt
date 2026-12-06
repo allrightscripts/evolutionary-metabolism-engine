@@ -1,0 +1,37 @@
+test_additional_inherited_hyperedge (test_engine.EngineTests.test_additional_inherited_hyperedge) ... ok
+test_events_replay_and_independent_inheritance (test_engine.EngineTests.test_events_replay_and_independent_inheritance) ... ok
+test_jacobian_and_equilibrium (test_engine.EngineTests.test_jacobian_and_equilibrium) ... ok
+test_mode_order_and_product (test_engine.EngineTests.test_mode_order_and_product) ... ok
+test_reset_on_merge_or_relocation (test_engine.EngineTests.test_reset_on_merge_or_relocation) ... ok
+test_shipped_demonstrations (test_engine.EngineTests.test_shipped_demonstrations) ... ok
+test_solvers_and_negative_detection (test_engine.EngineTests.test_solvers_and_negative_detection) ... ok
+test_stochastic_grid_comparison (test_engine.EngineTests.test_stochastic_grid_comparison) ... ok
+test_stoichiometry_and_demo_equations (test_engine.EngineTests.test_stoichiometry_and_demo_equations) ... ok
+test_three_way_partition (test_engine.EngineTests.test_three_way_partition) ... ok
+test_actual_run_starts_at_exported_coefficients (test_initial_projection.InitialProjection.test_actual_run_starts_at_exported_coefficients) ... ok
+test_geometric_examples_all_dimensions (test_initial_projection.InitialProjection.test_geometric_examples_all_dimensions) ... ok
+test_invalid_input_names_the_field (test_initial_projection.InitialProjection.test_invalid_input_names_the_field) ... ok
+test_known_functions_and_normalization (test_initial_projection.InitialProjection.test_known_functions_and_normalization) ... ok
+test_negative_diagnostic_preserves_field (test_initial_projection.InitialProjection.test_negative_diagnostic_preserves_field) ... ok
+test_report_roundtrip_axes_parseval_and_components (test_initial_projection.InitialProjection.test_report_roundtrip_axes_parseval_and_components) ... ok
+test_default_and_readable_errors (test_json_run.JsonRunTests.test_default_and_readable_errors) ... ok
+test_isolation_from_json (test_json_run.JsonRunTests.test_isolation_from_json) ... ok
+test_archives_spectra_and_genealogies (test_multidimensional.MultidimensionalTests.test_archives_spectra_and_genealogies) ... ok
+test_connectivity_and_distance_in_physical_units (test_multidimensional.MultidimensionalTests.test_connectivity_and_distance_in_physical_units) ... ok
+test_diffusion_against_exact_mixed_mode_all_solvers (test_multidimensional.MultidimensionalTests.test_diffusion_against_exact_mixed_mode_all_solvers) ... ok
+test_independent_quadrature_and_modal_order (test_multidimensional.MultidimensionalTests.test_independent_quadrature_and_modal_order) ... ok
+test_measured_experiments_and_convergence (test_multidimensional.MultidimensionalTests.test_measured_experiments_and_convergence) ... ok
+test_actual_chemical_and_population_inputs (test_paper_inputs.PaperInputs.test_actual_chemical_and_population_inputs) ... ok
+test_all_templates (test_paper_inputs.PaperInputs.test_all_templates) ... ok
+test_birth_fragment_is_not_a_new_isolation (test_stable.StableReleaseTests.test_birth_fragment_is_not_a_new_isolation) ... ok
+test_functional_inheritance_and_closed_aggregate (test_stable.StableReleaseTests.test_functional_inheritance_and_closed_aggregate) ... ok
+test_legacy_and_missing_metadata (test_stable.StableReleaseTests.test_legacy_and_missing_metadata) ... ok
+test_png_manifest_and_artist_geometry (test_stable.StableReleaseTests.test_png_manifest_and_artist_geometry) ... ok
+test_reconstruction_and_historical_frame_metadata (test_stable.StableReleaseTests.test_reconstruction_and_historical_frame_metadata) ... ok
+test_rng_is_independent_of_rhs_calls_and_spectrum_uses_stage_traits (test_stable.StableReleaseTests.test_rng_is_independent_of_rhs_calls_and_spectrum_uses_stage_traits) ... ok
+test_updates_change_actual_flux_and_not_field_count (test_stable.StableReleaseTests.test_updates_change_actual_flux_and_not_field_count) ... ok
+
+----------------------------------------------------------------------
+Ran 32 tests in 15.094s
+
+OK

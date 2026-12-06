@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "evolutionary-metabolism-engine"
+version = "0.3.0"
+description = "Cosine Galerkin reaction–diffusion model with metabolic trait updates and spatial speciation"
+readme = "README.md"
+requires-python = ">=3.11"
+dynamic = ["dependencies", "optional-dependencies"]
+
+[project.scripts]
+eme = "eme.cli:main"
+
+[tool.setuptools]
+packages = ["eme"]
+py-modules = ["GENERATE_POPULATION_REPORT", "RUN_ARTICLE_VALIDATION", "ANALYZE_ARTICLE_VALIDATION"]
+[tool.setuptools.package-data]
+eme = ["resources/*"]
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}
+[tool.setuptools.dynamic.optional-dependencies]
+reports = {file = ["requirements-report.txt"]}
+[tool.setuptools.data-files]
+"share/evolutionary-metabolism-engine/configs" = ["configs/*.json"]
+"share/evolutionary-metabolism-engine/configs/classic" = ["configs/classic/*.json"]
+"share/evolutionary-metabolism-engine/configs/article_validation_inputs" = ["configs/article_validation_inputs/*.json"]
+"share/evolutionary-metabolism-engine/docs/paper" = ["docs/paper/evolutionary_metabolism.pdf"]

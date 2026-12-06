@@ -1,0 +1,103 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Evolutionary Metabolism Engine · Trajectory</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:1rem;max-width:1200px;background:#f6f8f7;color:#173438;font:16px system-ui,sans-serif}
+h1{font-size:1.55rem;margin:.35rem 0}header,article{background:white;border:1px solid #d4dfde;border-radius:8px;padding:.8rem}
+.controls{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}.controls input[type=range]{min-width:80px;flex:1}button,select{padding:.4rem;color:inherit;background:white;border:1px solid #90a7a5;border-radius:5px}
+#status,#event{display:block;margin:.5rem 0;font-variant-numeric:tabular-nums}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:.7rem;margin-top:.7rem;align-items:start}
+article h2{margin:.1em 0 .4em;font-size:1.12rem}article.inactive{padding:.4rem .7rem;color:#64716e;font-size:.88rem}
+.maprow{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:center}
+.map{min-width:0;text-align:center}.maprow.with-scale{grid-template-columns:minmax(0,1fr) 6rem}
+.map-frame{position:relative;width:100%}
+.map-frame::before{content:"";display:block;padding-top:var(--map-height)}
+.map-frame canvas{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
+.maprow .legend{min-width:0;overflow-wrap:anywhere}
+.legend{display:grid;grid-template-columns:13px auto;gap:5px;font-size:.76rem;line-height:1.2}.scale{height:104px}.ticks{display:flex;flex-direction:column;justify-content:space-between}.unit{grid-column:1/-1;max-width:100px}
+.axes,.stats,.traits,summary{font-size:.85rem}.axes{display:flex;justify-content:space-between;margin:.2rem 0}.stats{line-height:1.6;margin-top:.5em}summary{cursor:pointer}details{margin-top:.35em}.warn{color:#94351c}
+[hidden]{display:none!important}#inactiveList{display:flex;gap:.4em;flex-wrap:wrap;margin-top:.6rem}.line{display:block;width:100%;height:160px}
+</style>
+<h1>Evolutionary Metabolism Engine</h1><header>
+<div class="controls"><button id="back" aria-label="Previous frame">Previous</button><button id="play">Play</button><button id="next">Next</button><input id="slider" type="range" aria-label="Trajectory frame" min="0" value="0" step="1"></div>
+<label id="sliceBox" hidden>XY section · z <input id="slice" type="range" min="0" step="1"><output id="z"></output></label>
+<output id="status"></output><output id="event"></output>
+<label><input type="checkbox" id="inactive"> Show inactive fields</label></header>
+<main></main><div id="inactiveList"></div>
+<script type="application/json" id="data">__TRAJECTORY__</script><script>
+const d=JSON.parse(document.getElementById('data').textContent);
+const el=id=>document.getElementById(id), frames=d.frames, slider=el('slider'),slice=el('slice');
+const dim=d.lengths.length,k=d.order,p=d.points,opts=d.options,na='Not available';
+const fmt=v=>v==null?na:Number(v.toPrecision(6)).toString();
+const quantity=n=>({population:'Biomass density',chemical:'Concentration',unknown:'Field value'}[d.kinds[n]]+' [a.u.]');
+const phi=Array.from({length:p},(_,x)=>Array.from({length:k},(_,j)=>Math.cos(Math.PI*j*x/(p-1))));
+const colors=d.palette, gradient='linear-gradient(to top,'+colors.map(v=>'rgb('+v.join(',')+')').join(',')+')';
+const openTraits=new Set();
+for(const s of d.stages){s.u=new Float64Array(Uint8Array.from(atob(s.values),c=>c.charCodeAt(0)).buffer);delete s.values}
+slider.max=frames.length-1;slice.max=p-1;slice.value=Math.round(opts.SLICE_POSITION*(p-1));
+el('sliceBox').hidden=dim!==3;el('inactive').checked=opts.SHOW_INACTIVE_FIELDS;
+function node(tag,parent,text,cls){const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;parent.append(n);return n}
+function bounds(n){let [lo,hi]=d.limits[n];if(lo===hi){const pad=Math.max(Math.abs(lo)*.01,1e-12);lo-=pad;hi+=pad}return [lo,hi]}
+function imageFor(s,f,j){
+ const offset=(f.i*s.names.length+j)*k**dim,xy=new Float64Array(k*k),tmp=new Float64Array(p*k);
+ for(let ij=0;ij<k*k;ij++){
+   if(dim===2)xy[ij]=s.u[offset+ij];
+   else for(let z=0;z<k;z++)xy[ij]+=s.u[offset+ij*k+z]*phi[+slice.value][z];
+ }
+ for(let x=0;x<p;x++)for(let b=0;b<k;b++)for(let a=0;a<k;a++)tmp[x*k+b]+=phi[x][a]*xy[a*k+b];
+ const c=document.createElement('canvas');c.width=c.height=p;
+ const ctx=c.getContext('2d'),img=ctx.createImageData(p,p),[lo,hi]=bounds(s.names[j]);
+ for(let y=0;y<p;y++)for(let x=0;x<p;x++){
+   let v=0;for(let b=0;b<k;b++)v+=tmp[x*k+b]*phi[y][b];
+   const rgb=colors[Math.max(0,Math.min(255,Math.floor(256*(v-lo)/(hi-lo))))],i=4*((p-1-y)*p+x);
+   img.data.set(rgb,i);img.data[i+3]=255;
+ }
+ ctx.putImageData(img,0,0);return c;
+}
+function line(box,s,f,j){
+ const n=s.names[j],[lo,hi]=bounds(n),c=node('canvas',box,null,'line');
+ const w=Math.max(270,c.clientWidth),h=160,r=window.devicePixelRatio||1;c.width=w*r;c.height=h*r;
+ const g=c.getContext('2d');g.scale(r,r);g.font='12px system-ui';g.fillStyle='#254447';
+ const a=66,b=w-14,top=24,bottom=h-24;g.fillText(quantity(n),2,12);
+ for(const frac of [0,.5,1])g.fillText(fmt(lo+frac*(hi-lo)),0,bottom-frac*(bottom-top)+4);
+ g.strokeStyle='#a6b6b3';g.strokeRect(a,top,b-a,bottom-top);g.fillText('0',a,bottom+16);g.fillText('x [a.u.]',(a+b)/2-15,bottom+16);
+ g.textAlign='right';g.fillText(fmt(d.lengths[0]),b,bottom+16);g.textAlign='left';g.beginPath();
+ const start=(f.i*s.names.length+j)*k;
+ for(let x=0;x<p;x++){let v=0;for(let l=0;l<k;l++)v+=phi[x][l]*s.u[start+l];const xx=a+(b-a)*x/(p-1),yy=bottom-(bottom-top)*(v-lo)/(hi-lo);if(x)g.lineTo(xx,yy);else g.moveTo(xx,yy)}
+ g.strokeStyle='rgb('+colors[133].join(',')+')';g.lineWidth=2;g.stroke();
+}
+function map(box,s,f,j){
+ const n=s.names[j],row=node('div',box,null,opts.SHOW_COLORBARS?'maprow with-scale':'maprow'),map=node('div',row,null,'map');
+ node('div',map,'y [a.u.]  '+fmt(d.lengths[1]),'axes');
+ const frame=node('div',map,null,'map-frame');
+ frame.style.setProperty('--map-height',(100*d.lengths[1]/d.lengths[0])+'%');
+ frame.append(imageFor(s,f,j));
+ const axis=node('div',map,null,'axes');for(const text of ['0','x [a.u.]',fmt(d.lengths[0])])node('span',axis,text);
+ if(opts.SHOW_COLORBARS){const bar=node('div',row,null,'legend');node('div',bar,null,'scale').style.background=gradient;
+ const ticks=node('div',bar,null,'ticks'),[lo,hi]=bounds(n);[hi,(lo+hi)/2,lo].forEach(v=>node('span',ticks,fmt(v)));node('span',bar,quantity(n),'unit');
+ }
+}
+function draw(){
+ const f=frames[+slider.value],s=d.stages[f.si],main=document.querySelector('main'),inactive=el('inactiveList');
+ main.textContent='';inactive.textContent='';
+ el('status').textContent='Time '+fmt(f.time)+'  |  Stage '+f.stage+'  |  Epoch '+(f.epoch??na)+'  |  '+dim+'D  |  Active populations '+(f.count??na)+'  |  Total biomass '+fmt(f.biomass);
+ el('event').textContent=f.side?f.side+' · t = '+fmt(f.time)+' · '+(f.event?'Speciation: '+f.event:na):(f.update?'Trait update follows this sample':'');
+ if(dim===3)el('z').textContent=fmt(d.lengths[2]*slice.value/(p-1))+' [a.u.]';
+ s.names.forEach((n,j)=>{
+ const box=node('article',main);node('h2',box,n);
+ if(dim===1)line(box,s,f,j);else map(box,s,f,j);
+ const st=f.stats[n];
+ if(opts.SHOW_FRAME_STATISTICS)node('div',box,'Min '+fmt(st.min)+' · Max '+fmt(st.max)+' · Mean '+fmt(st.mean)+' · Integral '+fmt(st.integral),'stats');
+ if(st.min<0)node('div',box,'Negative reconstructed minimum: '+fmt(st.min),'warn');
+ if(d.kinds[n]==='population'){
+ const panel=node('details',box);panel.open=openTraits.has(n);node('summary',panel,'Metabolic traits');
+ panel.ontoggle=()=>{if(panel.isConnected){if(panel.open)openTraits.add(n);else openTraits.delete(n)}};
+ const g=d.genealogy[n]||{};node('div',panel,['k','rho','eta','affinity'].map(k=>k+' = '+fmt(st.traits[k])).join(' · '),'traits');
+ node('div',panel,'Parent ID: '+(g.parent??na)+' · Birth time: '+fmt(g.birth),'traits');}
+ });
+ if(el('inactive').checked)for(const n of d.fields)if(!s.names.includes(n))node('article',inactive,n+' · inactive','inactive');
+}
+let timer=null;function stop(){clearInterval(timer);timer=null;el('play').textContent='Play'}
+function step(di){slider.value=Math.max(0,Math.min(frames.length-1,+slider.value+di));draw()}
+el('play').onclick=()=>{if(timer){stop();return}if(+slider.value===frames.length-1)slider.value=0;draw();el('play').textContent='Pause';timer=setInterval(()=>{step(1);if(+slider.value===frames.length-1)stop()},1000/d.fps)};
+el('next').onclick=()=>{stop();step(1)};el('back').onclick=()=>{stop();step(-1)};
+slider.oninput=()=>{stop();draw()};slice.oninput=draw;el('inactive').onchange=draw;window.addEventListener('resize',draw);draw();
+</script></html>

@@ -1,0 +1,13 @@
+filename,frame,time,stage,epoch,active_fields,event,event_detail
+frames/frame_000000.png,0,0.0,0,0,"[""A"", ""B"", ""P""]",,
+frames/frame_000001.png,1,0.075,0,0,"[""A"", ""B"", ""P""]",,
+frames/frame_000002.png,2,0.15,0,0,"[""A"", ""B"", ""P""]",Trait update after sample,
+frames/frame_000003.png,3,0.225,0,1,"[""A"", ""B"", ""P""]",,
+frames/frame_000004.png,4,0.3,0,1,"[""A"", ""B"", ""P""]",Before speciation,P → sp_0001 + sp_0002 + sp_0003 + sp_0004
+frames/frame_000005.png,5,0.3,1,2,"[""A"", ""B"", ""sp_0001"", ""sp_0002"", ""sp_0003"", ""sp_0004""]",After speciation,P → sp_0001 + sp_0002 + sp_0003 + sp_0004
+frames/frame_000006.png,6,0.375,1,2,"[""A"", ""B"", ""sp_0001"", ""sp_0002"", ""sp_0003"", ""sp_0004""]",,
+frames/frame_000007.png,7,0.45,1,2,"[""A"", ""B"", ""sp_0001"", ""sp_0002"", ""sp_0003"", ""sp_0004""]",Trait update after sample,
+frames/frame_000008.png,8,0.525,1,3,"[""A"", ""B"", ""sp_0001"", ""sp_0002"", ""sp_0003"", ""sp_0004""]",,
+frames/frame_000009.png,9,0.6,1,3,"[""A"", ""B"", ""sp_0001"", ""sp_0002"", ""sp_0003"", ""sp_0004""]",Trait update after sample,
+frames/frame_000010.png,10,0.675,1,4,"[""A"", ""B"", ""sp_0001"", ""sp_0002"", ""sp_0003"", ""sp_0004""]",,
+frames/frame_000011.png,11,0.75,1,4,"[""A"", ""B"", ""sp_0001"", ""sp_0002"", ""sp_0003"", ""sp_0004""]",Trait update after sample,

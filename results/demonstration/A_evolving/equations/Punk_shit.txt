@@ -1,0 +1,119 @@
+Fixed traits at t=0.0. Field order: ['A', 'B', 'P', 'C']
+[
+  {
+    "id": "P",
+    "kind": "producer",
+    "substrate": "A",
+    "product": "B",
+    "q": 1.0,
+    "diffusion": 0.008,
+    "death": 0.07,
+    "k": 0.75,
+    "rho": 0.0,
+    "eta": 0.6,
+    "affinity": 0.2,
+    "profile": [
+      0.25,
+      0.08,
+      2
+    ]
+  },
+  {
+    "id": "C",
+    "kind": "consumer",
+    "substrate": "B",
+    "product": "B",
+    "q": 0.4,
+    "diffusion": 0.012,
+    "death": 0.06,
+    "k": 1.4,
+    "rho": 0.0,
+    "eta": 0.65,
+    "affinity": 0.85,
+    "profile": [
+      0.1,
+      0.0,
+      0
+    ]
+  }
+]
+Reaction graph: S columns in the order below; v is local density/time.
+v[0] = 0.13   input_A  external   {'A': 1.0}
+v[1] = 0.12*A   loss_A  external   {'A': -1.0}
+v[2] = 0.0   input_B  external   {'B': 1.0}
+v[3] = 0.06*B   loss_B  external   {'B': -1.0}
+v[4] = 0.75*A*P   uptake_P  chemical   {'A': -1.0, 'B': 0.0, 'P': 1.0}
+v[5] = 0.07*P   death_P  external   {'P': -1.0}
+v[6] = 1.4*B*C   uptake_C  chemical   {'B': -1.0, 'C': 1.0}
+v[7] = 0.06*C   death_C  external   {'C': -1.0}
+S = [[ 1. -1.  0.  0. -1.  0.  0.  0.]
+ [ 0.  0.  1. -1.  0.  0. -1.  0.]
+ [ 0.  0.  0.  0.  1. -1.  0.  0.]
+ [ 0.  0.  0.  0.  0.  0.  1. -1.]]
+R_A = +1 v[0] -1 v[1] -1 v[4]
+d_t A = 0.1 Laplacian(A) + R_A
+d A/dt = R_A  (homogeneous)
+R_B = +1 v[2] -1 v[3] -1 v[6]
+d_t B = 0.08 Laplacian(B) + R_B
+d B/dt = R_B  (homogeneous)
+R_P = +1 v[4] -1 v[5]
+d_t P = 0.008 Laplacian(P) + R_P
+d P/dt = R_P  (homogeneous)
+R_C = +1 v[6] -1 v[7]
+d_t C = 0.012 Laplacian(C) + R_C
+d C/dt = R_C  (homogeneous)
+a'[i,k] = -D[i]*nu[k]*a[i,k] + Project_k(R_i(sum_l a[:,l]*cos(pi*l*x/L)))
+nu[k]=(pi*k/L)^2; zero normal derivative at both ends.
+Confirmed homogeneous equilibria at stage entry:
+U*[0]=[1.08333333 0.         0.         0.        ]; residual_inf=0
+J =
+[[-0.12    0.     -0.8125  0.    ]
+ [ 0.     -0.06    0.      0.    ]
+ [ 0.      0.      0.7425  0.    ]
+ [ 0.      0.      0.     -0.06  ]]
+k=0, nu=0, A=J-nu D=
+[[-0.12    0.     -0.8125  0.    ]
+ [ 0.     -0.06    0.      0.    ]
+ [ 0.      0.      0.7425  0.    ]
+ [ 0.      0.      0.     -0.06  ]]
+det(A-lambda I)=0
+d delta_a/dt = A delta_a; delta_a(t)=expm(A*(t-t0)) delta_a(t0)
+lambda = [-0.12   -0.06    0.7425 -0.06  ]
+Right eigenvectors (columns):
+[[ 1.          0.         -0.68569368  0.        ]
+ [ 0.          1.          0.          0.        ]
+ [ 0.          0.          0.72789022  0.        ]
+ [ 0.          0.          0.          1.        ]]
+mode: growth
+det(A-lambda I), descending coefficients (rounded): [1.0, -0.5025, -0.1602, -0.012933000000000002, -0.00032076000000000007]
+k=1, nu=0.616850275068, A=J-nu D=
+[[-0.18168503  0.         -0.8125      0.        ]
+ [ 0.         -0.10934802  0.          0.        ]
+ [ 0.          0.          0.7375652   0.        ]
+ [ 0.          0.          0.         -0.0674022 ]]
+det(A-lambda I)=0
+d delta_a/dt = A delta_a; delta_a(t)=expm(A*(t-t0)) delta_a(t0)
+lambda = [-0.18168503 -0.10934802  0.7375652  -0.0674022 ]
+Right eigenvectors (columns):
+[[ 1.          0.         -0.66226156  0.        ]
+ [ 0.          1.          0.          0.        ]
+ [ 0.          0.          0.74927273  0.        ]
+ [ 0.          0.          0.          1.        ]]
+mode: growth
+det(A-lambda I), descending coefficients (rounded): [1.0, -0.3791299449863831, -0.22488620098301498, -0.027782337269465624, -0.0009876534385164456]
+k=2, nu=2.46740110027, A=J-nu D=
+[[-0.36674011  0.         -0.8125      0.        ]
+ [ 0.         -0.25739209  0.          0.        ]
+ [ 0.          0.          0.72276079  0.        ]
+ [ 0.          0.          0.         -0.08960881]]
+det(A-lambda I)=0
+d delta_a/dt = A delta_a; delta_a(t)=expm(A*(t-t0)) delta_a(t0)
+lambda = [-0.36674011 -0.25739209  0.72276079 -0.08960881]
+Right eigenvectors (columns):
+[[ 1.          0.         -0.59781956  0.        ]
+ [ 0.          1.          0.          0.        ]
+ [ 0.          0.          0.8016307   0.        ]
+ [ 0.          0.          0.          1.        ]]
+mode: growth
+det(A-lambda I), descending coefficients (rounded): [1.0, -0.00901977994553207, -0.36554026977266807, -0.10018939743540471, -0.006113626657932464]
+Local linear predictions assume a homogeneous equilibrium and fixed stage-entry traits.

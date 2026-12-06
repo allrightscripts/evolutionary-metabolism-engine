@@ -1,0 +1,132 @@
+Fixed traits at t=0.0. Field order: ['A', 'B', 'P']
+[
+  {
+    "id": "P",
+    "kind": "producer",
+    "substrate": "A",
+    "product": "B",
+    "q": 1.0,
+    "diffusion": 0.001,
+    "death": 0.07,
+    "k": 0.75,
+    "rho": 0.15,
+    "eta": 0.6,
+    "affinity": 0.2,
+    "profile": [
+      0.2,
+      0.195,
+      2
+    ]
+  }
+]
+Reaction graph: S columns in the order below; v is local density/time.
+v[0] = 0.13   input_A  external   {'A': 1.0}
+v[1] = 0.12*A   loss_A  external   {'A': -1.0}
+v[2] = 0.0   input_B  external   {'B': 1.0}
+v[3] = 0.06*B   loss_B  external   {'B': -1.0}
+v[4] = 0.75*A*P   uptake_P  chemical   {'A': -1.0, 'B': 0.15, 'P': 0.85}
+v[5] = 0.07*P   death_P  external   {'P': -1.0}
+S = [[ 1.   -1.    0.    0.   -1.    0.  ]
+ [ 0.    0.    1.   -1.    0.15  0.  ]
+ [ 0.    0.    0.    0.    0.85 -1.  ]]
+R_A = +1 v[0] -1 v[1] -1 v[4]
+d_t A = 0.1 Laplacian(A) + R_A
+d A/dt = R_A  (homogeneous)
+R_B = +1 v[2] -1 v[3] +0.15 v[4]
+d_t B = 0.08 Laplacian(B) + R_B
+d B/dt = R_B  (homogeneous)
+R_P = +0.85 v[4] -1 v[5]
+d_t P = 0.001 Laplacian(P) + R_P
+d P/dt = R_P  (homogeneous)
+a'[i,k] = -D[i]*nu[k]*a[i,k] + Project_k(R_i(sum_l a[:,l]*cos(pi*l*x/L)))
+nu[k]=(pi*k/L)^2; zero normal derivative at both ends.
+Confirmed homogeneous equilibria at stage entry:
+U*[0]=[1.08333333 0.         0.        ]; residual_inf=0
+J =
+[[-0.12      0.       -0.8125  ]
+ [ 0.       -0.06      0.121875]
+ [ 0.        0.        0.620625]]
+k=0, nu=0, A=J-nu D=
+[[-0.12      0.       -0.8125  ]
+ [ 0.       -0.06      0.121875]
+ [ 0.        0.        0.620625]]
+det(A-lambda I)=0
+d delta_a/dt = A delta_a; delta_a(t)=expm(A*(t-t0)) delta_a(t0)
+lambda = [-0.12     -0.06      0.620625]
+Right eigenvectors (columns):
+[[ 1.          0.         -0.73372012]
+ [ 0.          1.          0.1197601 ]
+ [ 0.          0.          0.66881411]]
+mode: growth
+det(A-lambda I), descending coefficients (rounded): [-1.0, 0.4406250000000001, 0.10451250000000002, 0.004468500000000001]
+k=1, nu=0.616850275068, A=J-nu D=
+[[-0.18168503  0.         -0.8125    ]
+ [ 0.         -0.10934802  0.121875  ]
+ [ 0.          0.          0.62000815]]
+det(A-lambda I)=0
+d delta_a/dt = A delta_a; delta_a(t)=expm(A*(t-t0)) delta_a(t0)
+lambda = [-0.18168503 -0.10934802  0.62000815]
+Right eigenvectors (columns):
+[[ 1.          0.         -0.70697249]
+ [ 0.          1.          0.11656342]
+ [ 0.          0.          0.69756926]]
+mode: growth
+det(A-lambda I), descending coefficients (rounded): [-1.0, 0.32897510021267673, 0.1605759641510232, 0.012317638908999411]
+k=2, nu=2.46740110027, A=J-nu D=
+[[-0.36674011  0.         -0.8125    ]
+ [ 0.         -0.25739209  0.121875  ]
+ [ 0.          0.          0.6181576 ]]
+det(A-lambda I)=0
+d delta_a/dt = A delta_a; delta_a(t)=expm(A*(t-t0)) delta_a(t0)
+lambda = [-0.36674011 -0.25739209  0.6181576 ]
+Right eigenvectors (columns):
+[[ 1.          0.         -0.63272694]
+ [ 0.          1.          0.1067623 ]
+ [ 0.          0.          0.76698007]]
+mode: growth
+det(A-lambda I), descending coefficients (rounded): [-1.0, -0.00597459914929335, 0.29141605826074257, 0.058351606363173596]
+U*[1]=[0.10980392 0.29205882 1.41857143]; residual_inf=1.388e-17
+J =
+[[-1.18392857e+00  0.00000000e+00 -8.23529412e-02]
+ [ 1.59589286e-01 -6.00000000e-02  1.23529412e-02]
+ [ 9.04339286e-01  0.00000000e+00  9.40395481e-18]]
+k=0, nu=0, A=J-nu D=
+[[-1.18392857e+00  0.00000000e+00 -8.23529412e-02]
+ [ 1.59589286e-01 -6.00000000e-02  1.23529412e-02]
+ [ 9.04339286e-01  0.00000000e+00  9.40395481e-18]]
+det(A-lambda I)=0
+d delta_a/dt = A delta_a; delta_a(t)=expm(A*(t-t0)) delta_a(t0)
+lambda = [-0.06       -1.11727059 -0.06665798]
+Right eigenvectors (columns):
+[[ 0.         -0.77262665  0.07322445]
+ [ 1.          0.10931702  0.08799832]
+ [ 0.          0.62537816 -0.99342563]]
+mode: decay
+det(A-lambda I), descending coefficients (rounded): [-1.0, -1.2439285714285715, -0.14551071428571427, -0.004468499999999999]
+k=1, nu=0.616850275068, A=J-nu D=
+[[-1.24561360e+00  0.00000000e+00 -8.23529412e-02]
+ [ 1.59589286e-01 -1.09348022e-01  1.23529412e-02]
+ [ 9.04339286e-01  0.00000000e+00 -6.16850275e-04]]
+det(A-lambda I)=0
+d delta_a/dt = A delta_a; delta_a(t)=expm(A*(t-t0)) delta_a(t0)
+lambda = [-0.10934802 -1.18260537 -0.06362508]
+Right eigenvectors (columns):
+[[ 0.         -0.78935005  0.06947955]
+ [ 1.          0.11042224 -0.02691018]
+ [ 0.          0.60393164 -0.99722035]]
+mode: decay
+det(A-lambda I), descending coefficients (rounded): [-1.0, -1.355578471215895, -0.21151619167525376, -0.008227712266964775]
+k=2, nu=2.46740110027, A=J-nu D=
+[[-1.43066868  0.         -0.08235294]
+ [ 0.15958929 -0.25739209  0.01235294]
+ [ 0.90433929  0.         -0.0024674 ]]
+det(A-lambda I)=0
+d delta_a/dt = A delta_a; delta_a(t)=expm(A*(t-t0)) delta_a(t0)
+lambda = [-0.25739209 -1.37646555 -0.05667053]
+Right eigenvectors (columns):
+[[ 0.         -0.83001993  0.0598236 ]
+ [ 1.          0.11233743 -0.0138621 ]
+ [ 0.          0.54630323 -0.99811271]]
+mode: decay
+det(A-lambda I), descending coefficients (rounded): [-1.0, -1.690528170577865, -0.4468829221872225, -0.020077878443304678]
+Local linear predictions assume a homogeneous equilibrium and fixed stage-entry traits.

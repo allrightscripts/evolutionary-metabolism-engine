@@ -1,0 +1,14 @@
+{
+  "version": "0.2",
+  "boundary": "Neumann",
+  "spatial_dimension": 2,
+  "initial_fields": [
+    "A",
+    "B",
+    "P"
+  ],
+  "unit": "common arbitrary mass / domain measure",
+  "numpy": "2.3.5",
+  "scipy": "1.17.0",
+  "profile_basis": "product_axis cos(pi*k_axis*x_axis/L_axis)"
+}

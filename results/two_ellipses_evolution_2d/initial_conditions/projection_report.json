@@ -1,0 +1,108 @@
+{
+  "working_grid": [
+    48,
+    40
+  ],
+  "control_grid": [
+    97,
+    81
+  ],
+  "cutoff": 16,
+  "threshold": 0.12,
+  "negative_tolerance": 1e-05,
+  "significance_rule": "energy_fraction > 1e-12",
+  "fields": {
+    "A": {
+      "working": {
+        "source_min": 1.0,
+        "projected_min": 0.9999999999999974,
+        "max_abs_error": 3.552713678800501e-15,
+        "relative_l2": 1.229042462237085e-15
+      },
+      "control": {
+        "source_min": 1.0,
+        "projected_min": 0.9999999999999972,
+        "max_abs_error": 3.9968028886505635e-15,
+        "relative_l2": 1.2521135162021502e-15
+      },
+      "source_kind": "constant",
+      "mode_count": 289,
+      "significant_modes": 1,
+      "top_mode_count": 20,
+      "top_energy_fraction": 1.0,
+      "zero_mode": 1.0000000000000007,
+      "working_source_mean": 1.0,
+      "working_components": 1,
+      "negative_warning": false
+    },
+    "B": {
+      "working": {
+        "source_min": 0.0,
+        "projected_min": 0.0,
+        "max_abs_error": 0.0,
+        "relative_l2": null
+      },
+      "control": {
+        "source_min": 0.0,
+        "projected_min": 0.0,
+        "max_abs_error": 0.0,
+        "relative_l2": null
+      },
+      "source_kind": "constant",
+      "mode_count": 289,
+      "significant_modes": 0,
+      "top_mode_count": 20,
+      "top_energy_fraction": 0.0,
+      "zero_mode": 0.0,
+      "working_source_mean": 0.0,
+      "working_components": 0,
+      "negative_warning": false
+    },
+    "P": {
+      "working": {
+        "source_min": 0.015000000000001554,
+        "projected_min": 0.014702532433144637,
+        "max_abs_error": 0.003154532551399178,
+        "relative_l2": 0.0032162366025417243
+      },
+      "control": {
+        "source_min": 0.015000000000000827,
+        "projected_min": 0.014699372627999486,
+        "max_abs_error": 0.006170943179657398,
+        "relative_l2": 0.003665580030035833
+      },
+      "source_kind": "sum",
+      "mode_count": 289,
+      "significant_modes": 285,
+      "top_mode_count": 20,
+      "top_energy_fraction": 0.9628418105949416,
+      "zero_mode": 0.06039754798384442,
+      "working_source_mean": 0.06039754798384444,
+      "working_components": 2,
+      "negative_warning": false
+    },
+    "C": {
+      "working": {
+        "source_min": 0.0,
+        "projected_min": 0.0,
+        "max_abs_error": 0.0,
+        "relative_l2": null
+      },
+      "control": {
+        "source_min": 0.0,
+        "projected_min": 0.0,
+        "max_abs_error": 0.0,
+        "relative_l2": null
+      },
+      "source_kind": "constant",
+      "mode_count": 289,
+      "significant_modes": 0,
+      "top_mode_count": 20,
+      "top_energy_fraction": 0.0,
+      "zero_mode": 0.0,
+      "working_source_mean": 0.0,
+      "working_components": 0,
+      "negative_warning": false
+    }
+  }
+}

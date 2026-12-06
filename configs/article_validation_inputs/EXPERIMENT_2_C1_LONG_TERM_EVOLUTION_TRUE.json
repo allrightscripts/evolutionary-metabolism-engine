@@ -1,0 +1,545 @@
+{
+  "Format": "Paper notation 1",
+  "Instructions": "Article experiment: C1 metabolism and predation with stochastic trait updates. Table 1, p. 8 (../../docs/paper/evolutionary_metabolism.pdf#page=8).",
+  "Initial fields U(x,t_0)": {
+    "A": {
+      "value": [
+        {
+          "k": [
+            0,
+            0
+          ],
+          "a": 1.0
+        }
+      ],
+      "description": "A(x,t_0) = sum_k a_{A,k}(t_0) phi_k(x). All-zero k gives the mean; add terms to make this chemical spatially varying. | Eq. 30, p. 5 (eq:galerkin_field): ../../docs/paper/evolutionary_metabolism.pdf#page=5"
+    },
+    "B": {
+      "value": [
+        {
+          "k": [
+            0,
+            0
+          ],
+          "a": 0.0
+        }
+      ],
+      "description": "B(x,t_0) = sum_k a_{B,k}(t_0) phi_k(x). All-zero k gives the mean; add terms to make this chemical spatially varying. | Eq. 30, p. 5 (eq:galerkin_field): ../../docs/paper/evolutionary_metabolism.pdf#page=5"
+    },
+    "P": {
+      "value": [
+        {
+          "k": [
+            0,
+            0
+          ],
+          "a": 0.18
+        },
+        {
+          "k": [
+            2,
+            0
+          ],
+          "a": 0.16
+        }
+      ],
+      "description": "Original C1: exact cosine profile P(x,y,0)=0.18+0.16*cos(2*pi*x/4); the profile is uniform in y. Unlike the geometric ellipse, this is already an exact Galerkin representation. | Eq. 30, p. 5 (eq:galerkin_field): ../../docs/paper/evolutionary_metabolism.pdf#page=5"
+    },
+    "C": {
+      "value": [
+        {
+          "k": [
+            0,
+            0
+          ],
+          "a": 0.1
+        }
+      ],
+      "description": "C(x,t_0): each a is the initial coefficient of mode k. Use only the zero mode for a uniform population. | Eq. 30, p. 5 (eq:galerkin_field): ../../docs/paper/evolutionary_metabolism.pdf#page=5"
+    }
+  },
+  "Free chemicals c_a": {
+    "A": {
+      "I_A": {
+        "value": 0.13,
+        "description": "Source per unit time and domain measure. | Eq. 16, p. 3 (eq:external): ../../docs/paper/evolutionary_metabolism.pdf#page=3"
+      },
+      "λ_A": {
+        "value": 0.12,
+        "description": "First-order removal rate. | Eq. 16, p. 3 (eq:external): ../../docs/paper/evolutionary_metabolism.pdf#page=3"
+      },
+      "D_A": {
+        "value": 0.1,
+        "description": "Isotropic chemical diffusivity. | Eq. 8, p. 2 (eq:mainpde): ../../docs/paper/evolutionary_metabolism.pdf#page=2"
+      }
+    },
+    "B": {
+      "I_B": {
+        "value": 0.0,
+        "description": "Source per unit time and domain measure. | Eq. 16, p. 3 (eq:external): ../../docs/paper/evolutionary_metabolism.pdf#page=3"
+      },
+      "λ_B": {
+        "value": 0.06,
+        "description": "First-order removal rate. | Eq. 16, p. 3 (eq:external): ../../docs/paper/evolutionary_metabolism.pdf#page=3"
+      },
+      "D_B": {
+        "value": 0.08,
+        "description": "Isotropic chemical diffusivity. | Eq. 8, p. 2 (eq:mainpde): ../../docs/paper/evolutionary_metabolism.pdf#page=2"
+      }
+    }
+  },
+  "Populations n_i": {
+    "P": {
+      "type": {
+        "value": "producer",
+        "description": "Key for capture accessibility and directed drift. | Eq. 13, p. 3 (eq:predation): ../../docs/paper/evolutionary_metabolism.pdf#page=3"
+      },
+      "s_P": {
+        "value": "A",
+        "description": "Name of the free chemical consumed by this population. | Eq. 9, p. 2 (eq:uptake_symbolic): ../../docs/paper/evolutionary_metabolism.pdf#page=2"
+      },
+      "b_P": {
+        "value": "B",
+        "description": "Name of the free chemical receiving the released fraction. | Eq. 9, p. 2 (eq:uptake_symbolic): ../../docs/paper/evolutionary_metabolism.pdf#page=2"
+      },
+      "q_P": {
+        "value": 1.0,
+        "description": "Fixed nutritional signature q used in prey compatibility. | Eq. 12, p. 3 (eq:chi): ../../docs/paper/evolutionary_metabolism.pdf#page=3"
+      },
+      "D_P": {
+        "value": 0.002,
+        "description": "Isotropic spatial dispersal of the biomass. | Eq. 8, p. 2 (eq:mainpde): ../../docs/paper/evolutionary_metabolism.pdf#page=2"
+      },
+      "d_P": {
+        "value": 0.07,
+        "description": "First-order loss of organized biomass. | Eq. 16, p. 3 (eq:external): ../../docs/paper/evolutionary_metabolism.pdf#page=3"
+      },
+      "k_P": {
+        "value": 0.75,
+        "description": "Trait k multiplies substrate concentration and consumer biomass. | Eq. 10, p. 2 (eq:uptake_rate): ../../docs/paper/evolutionary_metabolism.pdf#page=2"
+      },
+      "ρ_P": {
+        "value": 0.15,
+        "description": "Trait rho allocates part of the substrate flux back to free chemicals. | Eq. 11, p. 2 (eq:uptake_stoich): ../../docs/paper/evolutionary_metabolism.pdf#page=2"
+      },
+      "η_P": {
+        "value": 0.6,
+        "description": "Trait eta allocates part of consumed prey to consumer biomass. | Eq. 14, p. 3 (eq:trophic_stoich): ../../docs/paper/evolutionary_metabolism.pdf#page=3"
+      },
+      "affinity_P": {
+        "value": 0.2,
+        "description": "Trait affinity multiplies prey food signature in capture reactions. | Eq. 12, p. 3 (eq:chi): ../../docs/paper/evolutionary_metabolism.pdf#page=3"
+      }
+    },
+    "C": {
+      "type": {
+        "value": "consumer",
+        "description": "Key for capture accessibility and directed drift. | Eq. 13, p. 3 (eq:predation): ../../docs/paper/evolutionary_metabolism.pdf#page=3"
+      },
+      "s_C": {
+        "value": "B",
+        "description": "Name of the free chemical consumed by this population. | Eq. 9, p. 2 (eq:uptake_symbolic): ../../docs/paper/evolutionary_metabolism.pdf#page=2"
+      },
+      "b_C": {
+        "value": "B",
+        "description": "Name of the free chemical receiving the released fraction. | Eq. 9, p. 2 (eq:uptake_symbolic): ../../docs/paper/evolutionary_metabolism.pdf#page=2"
+      },
+      "q_C": {
+        "value": 0.4,
+        "description": "Fixed nutritional signature q used in prey compatibility. | Eq. 12, p. 3 (eq:chi): ../../docs/paper/evolutionary_metabolism.pdf#page=3"
+      },
+      "D_C": {
+        "value": 0.012,
+        "description": "Isotropic spatial dispersal of the biomass. | Eq. 8, p. 2 (eq:mainpde): ../../docs/paper/evolutionary_metabolism.pdf#page=2"
+      },
+      "d_C": {
+        "value": 0.06,
+        "description": "First-order loss of organized biomass. | Eq. 16, p. 3 (eq:external): ../../docs/paper/evolutionary_metabolism.pdf#page=3"
+      },
+      "k_C": {
+        "value": 1.4,
+        "description": "Trait k multiplies substrate concentration and consumer biomass. | Eq. 10, p. 2 (eq:uptake_rate): ../../docs/paper/evolutionary_metabolism.pdf#page=2"
+      },
+      "ρ_C": {
+        "value": 0.0,
+        "description": "Trait rho allocates part of the substrate flux back to free chemicals. | Eq. 11, p. 2 (eq:uptake_stoich): ../../docs/paper/evolutionary_metabolism.pdf#page=2"
+      },
+      "η_C": {
+        "value": 0.65,
+        "description": "Trait eta allocates part of consumed prey to consumer biomass. | Eq. 14, p. 3 (eq:trophic_stoich): ../../docs/paper/evolutionary_metabolism.pdf#page=3"
+      },
+      "affinity_C": {
+        "value": 0.85,
+        "description": "Trait affinity multiplies prey food signature in capture reactions. | Eq. 12, p. 3 (eq:chi): ../../docs/paper/evolutionary_metabolism.pdf#page=3"
+      }
+    }
+  },
+  "Simulation Time": {
+    "t_0": {
+      "value": 0.0,
+      "description": "Time assigned to the initial state. | Eq. 35, p. 6 (eq:subinterval): ../../docs/paper/evolutionary_metabolism.pdf#page=6"
+    },
+    "t_end": {
+      "value": 100.0,
+      "description": "Final simulation time in model units. | Eq. 35, p. 6 (eq:subinterval): ../../docs/paper/evolutionary_metabolism.pdf#page=6"
+    },
+    "Saved Frame Interval": {
+      "value": 0.5,
+      "description": "Time between saved states. Event and check times are also retained. | Archive/display setting. See Sec. 14, p. 13: ../../docs/paper/evolutionary_metabolism.pdf#page=13"
+    }
+  },
+  "Space": {
+    "d": {
+      "value": 2,
+      "description": "Use 1 for a line, 2 for a rectangle or 3 for a box. | Eq. 1, p. 1 (eq:domain): ../../docs/paper/evolutionary_metabolism.pdf#page=1"
+    },
+    "L_ℓ": {
+      "value": [
+        4.0,
+        3.0
+      ],
+      "description": "One positive physical length per axis, in x, y, z order. | Eq. 1, p. 1 (eq:domain): ../../docs/paper/evolutionary_metabolism.pdf#page=1"
+    },
+    "G_ℓ": {
+      "value": [
+        80,
+        64
+      ],
+      "description": "A common size or one size per axis. Each axis must resolve the projected polynomial products. | Eq. 34, p. 5 (eq:grid_condition): ../../docs/paper/evolutionary_metabolism.pdf#page=5"
+    },
+    "K": {
+      "value": 16,
+      "description": "Each cosine index ranges from 0 to K (eq:galerkin_field). | Eq. 30, p. 5 (eq:galerkin_field): ../../docs/paper/evolutionary_metabolism.pdf#page=5"
+    }
+  },
+  "Trait Evolution": {
+    "Enable Trait Evolution": {
+      "value": true,
+      "description": "Update each active population at scheduled times. | Eq. 22, p. 4 (eq:trait_update): ../../docs/paper/evolutionary_metabolism.pdf#page=4"
+    },
+    "Δt_evo": {
+      "value": 0.5,
+      "description": "Physical time between consecutive updates; traits remain constant between them. | Eq. 21, p. 4 (eq:evo_times): ../../docs/paper/evolutionary_metabolism.pdf#page=4"
+    },
+    "Trait Update Mode": {
+      "value": "STOCHASTIC",
+      "description": "DIRECTED applies drift alone. STOCHASTIC adds independent Gaussian increments. | Eq. 22, p. 4 (eq:trait_update): ../../docs/paper/evolutionary_metabolism.pdf#page=4"
+    },
+    "Random Seed": {
+      "value": 2718,
+      "description": "Initial seed for reproducible independent population streams. | Numerical setting for Eq. 22, p. 4 (eq:trait_update): ../../docs/paper/evolutionary_metabolism.pdf#page=4"
+    },
+    "[ℓ_h, u_h]": {
+      "value": {
+        "k": [
+          0.0,
+          3.0
+        ],
+        "ρ": [
+          0.0,
+          1.0
+        ],
+        "η": [
+          0.0,
+          1.0
+        ],
+        "affinity": [
+          0.0,
+          1.0
+        ]
+      },
+      "description": "Closed minimum and maximum allowed for each evolving trait. | Eq. 22, p. 4 (eq:trait_update): ../../docs/paper/evolutionary_metabolism.pdf#page=4"
+    },
+    "b_i,h": {
+      "value": {
+        "P": {
+          "k": 0.0,
+          "ρ": 0.0,
+          "η": 0.0,
+          "affinity": 0.0
+        },
+        "C": {
+          "k": 0.0,
+          "ρ": 0.0,
+          "η": 0.0,
+          "affinity": 0.0
+        }
+      },
+      "description": "eq:trait_update. Rows are population IDs; columns are traits h. Directed increment per unit time. | Eq. 22, p. 4 (eq:trait_update): ../../docs/paper/evolutionary_metabolism.pdf#page=4"
+    },
+    "σ_i,h": {
+      "value": {
+        "P": {
+          "k": 0.08,
+          "ρ": 0.045,
+          "η": 0.025,
+          "affinity": 0.035
+        },
+        "C": {
+          "k": 0.08,
+          "ρ": 0.045,
+          "η": 0.025,
+          "affinity": 0.035
+        }
+      },
+      "description": "eq:trait_update. Rows are population IDs; columns are traits h. Noise intensity per square root of time; active in STOCHASTIC mode. | Eq. 22, p. 4 (eq:trait_update): ../../docs/paper/evolutionary_metabolism.pdf#page=4"
+    }
+  },
+  "Spatial Speciation": {
+    "Enable Speciation": {
+      "value": true,
+      "description": "Allow persistent spatial isolation to replace a population with daughter fields. | Eq. 24, p. 4 (eq:active): ../../docs/paper/evolutionary_metabolism.pdf#page=4"
+    },
+    "ε_split": {
+      "value": 0.16,
+      "description": "A grid node is active if its density strictly exceeds this value. | Eq. 24, p. 4 (eq:active): ../../docs/paper/evolutionary_metabolism.pdf#page=4"
+    },
+    "Isolation Check Interval": {
+      "value": 0.25,
+      "description": "Physical time between component checks. | Numerical setting for Eq. 24, p. 4 (eq:active): ../../docs/paper/evolutionary_metabolism.pdf#page=4"
+    },
+    "τ_split": {
+      "value": 1.0,
+      "description": "Minimum elapsed time across consecutive qualifying component checks. | Eq. 24, p. 4 (eq:active): ../../docs/paper/evolutionary_metabolism.pdf#page=4"
+    },
+    "Minimum Component Mass": {
+      "value": 0.06,
+      "description": "Minimum integrated biomass for a component to be counted. | Numerical setting for Eq. 24, p. 4 (eq:active): ../../docs/paper/evolutionary_metabolism.pdf#page=4"
+    },
+    "Minimum Component Distance": {
+      "value": 0.2,
+      "description": "Required closest-node distance between distinct components in spatial units. | Numerical setting for Eq. 24, p. 4 (eq:active): ../../docs/paper/evolutionary_metabolism.pdf#page=4"
+    },
+    "Biomass Partition Width": {
+      "value": 0.55,
+      "description": "Physical smoothing width used to assign tails to daughter fields. | Numerical setting for Eq. 25, p. 4 (eq:weights): ../../docs/paper/evolutionary_metabolism.pdf#page=4"
+    },
+    "Maximum Active Populations": {
+      "value": 8,
+      "description": "A split must have room for every daughter. | Numerical setting for Eq. 29, p. 5 (eq:dimchange): ../../docs/paper/evolutionary_metabolism.pdf#page=5"
+    },
+    "Low Biomass Flag Threshold": {
+      "value": 0.0,
+      "description": "Populations below this integral are flagged and continue evolving. | Numerical setting for Eq. 38, p. 7 (eq:mass): ../../docs/paper/evolutionary_metabolism.pdf#page=7"
+    }
+  },
+  "Trophic Dynamics": {
+    "Enable Predation": {
+      "value": true,
+      "description": "Include biomass uptake for explicitly accessible consumer and prey types. | Eq. 13, p. 3 (eq:predation): ../../docs/paper/evolutionary_metabolism.pdf#page=3"
+    },
+    "κ": {
+      "value": 0.8,
+      "description": "Multiplier for capture accessibility and metabolic compatibility. | Eq. 13, p. 3 (eq:predation): ../../docs/paper/evolutionary_metabolism.pdf#page=3"
+    },
+    "a_ij": {
+      "value": {
+        "a_CP": {
+          "i": "C",
+          "j": "P",
+          "value": 1.0
+        }
+      },
+      "description": "Consumer i, prey j (eq:predation). Applies to their ordered types, including descendants. Self-capture of an ID is excluded. With two distinct daughters of type P, a_PP may permit sibling capture. | Eq. 13, p. 3 (eq:predation): ../../docs/paper/evolutionary_metabolism.pdf#page=3"
+    }
+  },
+  "Time Integrator": {
+    "Integration Method": {
+      "value": "RK45",
+      "description": "Choose RK45, Radau or BDF. | Numerical setting for Eq. 33, p. 5 (eq:galerkin_ode): ../../docs/paper/evolutionary_metabolism.pdf#page=5"
+    },
+    "Relative Error Tolerance": {
+      "value": 1e-07,
+      "description": "Relative local integration tolerance. | Numerical setting for Eq. 33, p. 5 (eq:galerkin_ode): ../../docs/paper/evolutionary_metabolism.pdf#page=5"
+    },
+    "Absolute Error Tolerance": {
+      "value": 1e-09,
+      "description": "Local error scale near zero. | Numerical setting for Eq. 33, p. 5 (eq:galerkin_ode): ../../docs/paper/evolutionary_metabolism.pdf#page=5"
+    },
+    "Maximum Solver Step": {
+      "value": 0.08,
+      "description": "Upper bound on adaptive internal time steps. | Numerical setting for Eq. 33, p. 5 (eq:galerkin_ode): ../../docs/paper/evolutionary_metabolism.pdf#page=5"
+    },
+    "Negative Density Tolerance": {
+      "value": 1e-05,
+      "description": "Stop when a checked reconstruction falls below the negative of this number. | Numerical setting for Sec. 10, p. 7 (sec:balance): ../../docs/paper/evolutionary_metabolism.pdf#page=7"
+    }
+  },
+  "Spectral Analysis and Accuracy": {
+    "Compute Equilibria and Spectrum": {
+      "value": true,
+      "description": "Find homogeneous roots and compute the modal spectrum at structural stage entry. | Numerical setting for Eq. 45, p. 7 (eq:eigs): ../../docs/paper/evolutionary_metabolism.pdf#page=7"
+    },
+    "Export Equations": {
+      "value": true,
+      "description": "Write the stage-entry model and available spectral details to Punk_shit.txt. | Archive/display setting. See Sec. 14, p. 13: ../../docs/paper/evolutionary_metabolism.pdf#page=13"
+    },
+    "Detailed Report Modes": {
+      "value": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "description": "Select modes for the text report. Use index vectors in multiple dimensions. | Numerical setting for Eq. 45, p. 7 (eq:eigs): ../../docs/paper/evolutionary_metabolism.pdf#page=7"
+    },
+    "Characteristic Polynomial Field Limit": {
+      "value": 5,
+      "description": "Largest field count permitting the symbolic characteristic polynomial. | Numerical setting for Eq. 45, p. 7 (eq:eigs): ../../docs/paper/evolutionary_metabolism.pdf#page=7"
+    },
+    "Equilibrium Residual Tolerance": {
+      "value": 1e-08,
+      "description": "Maximum accepted infinity norm of the reaction residual. | Numerical setting for Eq. 42, p. 7 (eq:homogeneous): ../../docs/paper/evolutionary_metabolism.pdf#page=7"
+    },
+    "Equilibrium Initial Guesses": {
+      "value": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.1,
+          0.1,
+          1.0,
+          0.1
+        ],
+        [
+          0.3,
+          0.2,
+          0.3,
+          0.4
+        ],
+        [
+          1.0,
+          0.05,
+          0.1,
+          0.1,
+          0.1
+        ],
+        [
+          0.5,
+          0.1,
+          0.3,
+          0.3,
+          0.1
+        ]
+      ],
+      "description": "Each row is ordered by chemical then population fields. Only matching stage sizes are used. | Numerical setting for Eq. 42, p. 7 (eq:homogeneous): ../../docs/paper/evolutionary_metabolism.pdf#page=7"
+    },
+    "Linear Comparison Mode": {
+      "value": 1,
+      "description": "Mode to perturb for local linear versus nonlinear comparison. | Numerical setting for Eq. 46, p. 7 (eq:expm): ../../docs/paper/evolutionary_metabolism.pdf#page=7"
+    },
+    "Perturbation Amplitude": {
+      "value": 1e-05,
+      "description": "Initial modal coefficient perturbation. | Numerical setting for Eq. 46, p. 7 (eq:expm): ../../docs/paper/evolutionary_metabolism.pdf#page=7"
+    },
+    "Linear Comparison Duration": {
+      "value": 0.4,
+      "description": "Duration of fixed-parameter perturbation integration. | Numerical setting for Eq. 46, p. 7 (eq:expm): ../../docs/paper/evolutionary_metabolism.pdf#page=7"
+    },
+    "Run Convergence Checks": {
+      "value": false,
+      "description": "Repeat fixed-topology runs with refined step and spectral limits. | Numerical setting for Eq. 47, p. 8 (eq:Ek): ../../docs/paper/evolutionary_metabolism.pdf#page=8"
+    },
+    "Convergence Mode Limits": {
+      "value": [
+        3,
+        6,
+        12,
+        24
+      ],
+      "description": "Increasing list of mode cutoffs. The last is the spectral reference. | Numerical setting for Eq. 47, p. 8 (eq:Ek): ../../docs/paper/evolutionary_metabolism.pdf#page=8"
+    }
+  },
+  "Results and Visualization": {
+    "Output Directory": {
+      "value": "results/paper_final/EXPERIMENT_2_C1_LONG_TERM_EVOLUTION",
+      "description": "Output path. Relative paths use the working directory in the CLI and the project root in the IDE runner. | Archive/display setting. See Sec. 14, p. 13: ../../docs/paper/evolutionary_metabolism.pdf#page=13"
+    },
+    "Visualize After Run": {
+      "value": true,
+      "description": "Export the trajectory after the simulation. Use VISUALIZE_TRAJECTORY.py to re-export an archive. | Archive/display setting. See Sec. 14.1, p. 13: ../../docs/paper/evolutionary_metabolism.pdf#page=13"
+    },
+    "Display Points per Axis": {
+      "value": 101,
+      "description": "Uniform display samples including both endpoints, at least max(2, 2K+1). | Archive/display setting. See Sec. 14.1, p. 13: ../../docs/paper/evolutionary_metabolism.pdf#page=13"
+    },
+    "Playback Frames per Second": {
+      "value": 8,
+      "description": "Speed of saved-frame playback, independent of simulation time. | Archive/display setting. See Sec. 14.1, p. 13: ../../docs/paper/evolutionary_metabolism.pdf#page=13"
+    }
+  },
+  "Visualization Export": {
+    "Export Offline HTML": {
+      "value": true,
+      "description": "Write a local browser viewer with embedded coefficients. | Archive/display setting. See Sec. 14.1, p. 13: ../../docs/paper/evolutionary_metabolism.pdf#page=13"
+    },
+    "Export PNG Frames": {
+      "value": true,
+      "description": "Write one image for each selected frame and a CSV manifest. | Archive/display setting. See Sec. 14.1, p. 13: ../../docs/paper/evolutionary_metabolism.pdf#page=13"
+    },
+    "Export Summary PNG": {
+      "value": true,
+      "description": "Write a compact contact sheet of representative states. | Archive/display setting. See Sec. 14.1, p. 13: ../../docs/paper/evolutionary_metabolism.pdf#page=13"
+    },
+    "PNG Frame Stride": {
+      "value": 4,
+      "description": "Keep every nth saved state, plus the last frame and both sides of a split. | Archive/display setting. See Sec. 14.1, p. 13: ../../docs/paper/evolutionary_metabolism.pdf#page=13"
+    },
+    "PNG Width in Pixels": {
+      "value": 1600,
+      "description": "Fixed canvas width for the entire sequence. | Archive/display setting. See Sec. 14.1, p. 13: ../../docs/paper/evolutionary_metabolism.pdf#page=13"
+    },
+    "PNG Height in Pixels": {
+      "value": 1000,
+      "description": "Fixed canvas height for the entire sequence. | Archive/display setting. See Sec. 14.1, p. 13: ../../docs/paper/evolutionary_metabolism.pdf#page=13"
+    },
+    "PNG Dots per Inch": {
+      "value": 150,
+      "description": "Output resolution used to size text within the fixed canvas. | Archive/display setting. See Sec. 14.1, p. 13: ../../docs/paper/evolutionary_metabolism.pdf#page=13"
+    },
+    "Color Map": {
+      "value": "viridis",
+      "description": "Matplotlib color map shared by PNG and HTML. | Archive/display setting. See Sec. 14.1, p. 13: ../../docs/paper/evolutionary_metabolism.pdf#page=13"
+    },
+    "Show Inactive Fields": {
+      "value": false,
+      "description": "Initially show compact historical field labels. | Archive/display setting. See Sec. 14.1, p. 13: ../../docs/paper/evolutionary_metabolism.pdf#page=13"
+    },
+    "Show Colorbars": {
+      "value": true,
+      "description": "Display labeled vertical color scales for maps. | Archive/display setting. See Sec. 14.1, p. 13: ../../docs/paper/evolutionary_metabolism.pdf#page=13"
+    },
+    "Show Frame Statistics": {
+      "value": true,
+      "description": "Show field extrema, mean and integral in the viewer. | Archive/display setting. See Sec. 14.1, p. 13: ../../docs/paper/evolutionary_metabolism.pdf#page=13"
+    },
+    "Slice Axis": {
+      "value": "z",
+      "description": "Select z for an XY section in 3D. | Archive/display setting. See Sec. 14.1, p. 13: ../../docs/paper/evolutionary_metabolism.pdf#page=13"
+    },
+    "Slice Position Fraction": {
+      "value": 0.25,
+      "description": "Initial fractional position from 0 to 1 along z, rounded to a display sample. | Archive/display setting. See Sec. 14.1, p. 13: ../../docs/paper/evolutionary_metabolism.pdf#page=13"
+    }
+  }
+}

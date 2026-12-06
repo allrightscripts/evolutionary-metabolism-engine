@@ -1,0 +1,707 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\geometry{left=2.55cm,right=2.55cm,top=2.35cm,bottom=2.35cm}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{microtype}
+\emergencystretch=2em
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathcal{E}}
+\newcommand{\K}{\mathcal{K}}
+\newcommand{\dd}{\mathrm{d}}
+
+\title{A Modular Spectral Model of Metabolic--Trophic Dynamics\\
+with Spatially Driven Speciation}
+\author{Oleh Podpriatov}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a reaction--diffusion model combining extracellular chemicals and population biomass in a stoichiometric polynomial network. Population traits change through prescribed stochastic updates without altering the number of fields; persistent separation of threshold-active biomass creates descendant fields by a mass-preserving cosine Galerkin partition. Two paired 2D experiments test spatial splitting and long-term metabolic--trophic dynamics against fixed-trait controls. In a selected stochastic run an additional split occurs and final producer and consumer biomasses decrease; reaction budgets explain the losses. We report initial-projection and event errors, full-interval comparisons at $K=16,20$ (and $K=24$ for three cases), time-step checks, and nine C1 stochastic realizations. The numerical results establish reproducible computational behavior, not natural selection, universal adaptation, or statistically typical speciation.
+\end{abstract}
+
+\section{Introduction}
+
+Organisms transform resources into biomass and extracellular products; biomass can itself become prey. We therefore represent metabolism and trophic consumption as material-transfer reactions within one network, following a phenomenological rather than intracellular biochemical description \cite{sterner2002,goldford2018,murray2003}.
+
+Effective traits vary within each existing population field, but trait changes do not create species. A new field arises only after persistent fragmentation of a threshold-active region. To prevent numerical redivision of inherited geometry, descendants must rearm their fragmentation detector. This is an operational definition of speciation, not reproductive isolation.
+
+The model tracks three related structures: stoichiometric reactions, realized trophic fluxes, and the genealogy of spatial splits. Between discrete events it is a polynomial reaction--diffusion PDE; a split changes the dimension of its Galerkin system, as in segmented spatial dynamics \cite{podpriatov2026}.
+
+We test mass-consistent fragmentation and the effects of stochastic trait changes on lineage biomass. Resource-niche formation is outside the present scope.
+
+\section{State variables and spatial domain}
+
+Let
+\begin{equation}
+  \Omega=\prod_{\ell=1}^{d}(0,L_\ell),\qquad
+  d\in\{1,2,3\},\qquad L_\ell>0,
+  \label{eq:domain}
+\end{equation}
+be a rectangular spatial domain. We consider $m$ extracellular chemical fields $c_a(x,t)$ and $N(t)$ population biomass fields $n_i(x,t)$, with nonnegative initial data. The complete concentration vector is
+\begin{equation}
+  U(x,t)=\big(c_1,\ldots,c_m,n_1,\ldots,n_{N(t)}\big)^\top
+  \in\R^{m+N(t)}_{\geq0}.
+  \label{eq:state}
+\end{equation}
+All fields share a \emph{formal mass unit per spatial measure}; the resulting balance is algebraic, not an elemental or energetic biological balance.
+
+The chemical field count $m$ is fixed; $N(t)$ changes at splits. Each population has an ID, lineage, type, scalar nutritional signature $q_i$, diffusivity $D_i$, and effective trait vector $\theta_i$. The scalar $q_i$ does not represent intracellular composition.
+
+We impose homogeneous Neumann boundary conditions on all concentrations:
+\begin{equation}
+  \partial_{\boldsymbol{\nu}} U_\alpha\big|_{\partial\Omega}=0,
+  \label{eq:neumann}
+\end{equation}
+where $\boldsymbol{\nu}$ denotes the outward unit normal. Each field diffuses with its own nonnegative coefficient, so the diffusion matrix is diagonal:
+\begin{equation}
+  D=\operatorname{diag}(D_{c_1},\ldots,D_{c_m},D_1,\ldots,D_N).
+\end{equation}
+Cross-diffusion and Onsager mobility are not included.
+
+\section{Unified polynomial reaction network}
+\label{sec:network}
+
+\subsection{Stoichiometric construction}
+
+Let $r$ denote the number of active reactions for a given collection of populations. Each reaction $j$ is specified by a nonnegative coefficient $\kappa_j$, a multiset of field factors $I_j$, and a change vector $S_{\cdot j}$. The local flux is
+\begin{equation}
+  v_j(U;\Theta)=\kappa_j(\Theta)
+  \prod_{\alpha\in I_j}U_\alpha,
+  \label{eq:flux}
+\end{equation}
+Repeated factors give higher powers; an empty product equals one. Let $\Theta=(\theta_1,\ldots,\theta_N)$. The stoichiometric matrix and rate vector have dimensions
+\begin{equation}
+  S(\Theta)\in\R^{(m+N)\times r},\qquad
+  v(U;\Theta)\in\R^r.
+\end{equation}
+At fixed traits and population list, the reaction term
+\begin{equation}
+  R(U;\Theta)=S(\Theta)v(U;\Theta)
+  \label{eq:reaction}
+\end{equation}
+is a polynomial map in $U$. The complete PDE system is
+\begin{equation}
+  \partial_t U=D\Delta U+S(\Theta)v(U;\Theta).
+  \label{eq:mainpde}
+\end{equation}
+
+Inputs, removal, and biomass losses are separate external columns.
+
+\subsection{Resource uptake and biomass production}
+
+Population $i$ uses an extracellular substrate $c_{s_i}$ and releases a product $c_{b_i}$. Its elementary effective conversion is written symbolically as
+\begin{equation}
+  c_{s_i}\ \xrightarrow[\text{catalyst }n_i]{}
+  (1-\rho_i)n_i+\rho_i c_{b_i},
+  \qquad 0\leq\rho_i\leq1.
+  \label{eq:uptake_symbolic}
+\end{equation}
+This is a formal yield, with rate and net changes
+\begin{align}
+  v_i^{\mathrm{up}}&=k_i c_{s_i}n_i,\label{eq:uptake_rate}\\
+  \Delta c_{s_i}&=-1,\quad
+  \Delta c_{b_i}=\rho_i,\quad
+  \Delta n_i=1-\rho_i.
+  \label{eq:uptake_stoich}
+\end{align}
+When substrate and product coincide, their coefficients add in one stoichiometric row. Optional polynomial pathways are constrained to conserve formal mass and contain the owning population among their kinetic factors; intracellular intermediates are not represented.
+
+\subsection{Trophic biomass consumption}
+
+For consumer $i$ and prey $j$, the imposed type-based capture accessibility $a_{ij}\geq0$ is combined with scalar compatibility
+\begin{equation}
+  \chi_{ij}=\operatorname{affinity}_i\,q_j.
+  \label{eq:chi}
+\end{equation}
+The model uses $0\leq q_j\leq1$ and nonnegative affinity. The trophic flux is
+\begin{equation}
+  {P_{ij}(x,t)=\kappa\,a_{ij}\chi_{ij}
+   n_i(x,t)n_j(x,t),\qquad i\ne j.}
+  \label{eq:predation}
+\end{equation}
+The prey is converted to consumer biomass with yield $\eta_i$ and extracellular product with yield $1-\eta_i$:
+\begin{equation}
+  n_j\ \xrightarrow[\text{consumer }i]{}\
+  \eta_i n_i+(1-\eta_i)c_{b_i}.
+  \label{eq:trophic_stoich}
+\end{equation}
+Each trophic column conserves formal mass. Capture rules depend on ordered population \emph{types}, excluding consumption of the same ID; two distinct same-type descendants may interact if configured to do so. Such edges are model inputs, not inferred kinship effects.
+
+A potential trophic edge is allowed by the capture rules; a realized edge has nonzero integrated flux, with weight
+\begin{equation}
+  W_{j\to i}(t)=\int_\Omega P_{ij}(x,t)\,\dd x.
+  \label{eq:trophic_weight}
+\end{equation}
+The realized graph is reconstructed from reaction parameters and fields, not imposed through a separate Lotka--Volterra matrix.
+
+\subsection{External flows}
+
+Chemical input is $I_a$, chemical removal $\lambda_a c_a$, and biomass loss $d_i n_i$:
+\begin{equation}
+  \varnothing\xrightarrow{I_a}c_a,
+  \qquad c_a\xrightarrow{\lambda_a c_a}\varnothing,
+  \qquad n_i\xrightarrow{d_i n_i}\varnothing.
+  \label{eq:external}
+\end{equation}
+For all internal columns, $\boldsymbol{1}^{\top}S_{\cdot j}=0$, whereas external columns need not satisfy this relation.
+
+\section{Minimal metabolic--trophic example}
+\label{sec:minimal}
+
+Let $A,B$ be free chemicals and $P,C$ producer and consumer biomass. The three internal rates are
+\begin{equation}
+  v_1=k_PAP,\qquad v_2=k_CBC,\qquad
+  v_3=p_{CP}PC,
+  \label{eq:min_flux}
+\end{equation}
+where $p_{CP}=\kappa a_{CP}\chi_{CP}$. The consumer uses $B$ as both substrate and released product, giving net biomass yield $1-\rho_C$. In the order $(A,B,P,C)$,
+\begin{equation}
+ S_{\mathrm{int}}(\Theta)=
+ \begin{pmatrix}
+ -1 & 0 & 0\\
+ \rho_P & -(1-\rho_C) & 1-\eta_C\\
+ 1-\rho_P & 0 & -1\\
+ 0 & 1-\rho_C & \eta_C
+ \end{pmatrix},
+ \label{eq:minimalS}
+\end{equation}
+With $I_B=0$, the four-field system before splitting is
+\begin{align}
+  \partial_t A={}&D_A\Delta A+I_A-\lambda_A A-v_1,\notag\\
+  \partial_t B={}&D_B\Delta B-\lambda_B B+\rho_Pv_1
+       -(1-\rho_C)v_2+(1-\eta_C)v_3,\notag\\
+  \partial_t P={}&D_P\Delta P+(1-\rho_P)v_1-d_PP-v_3,\notag\\
+  \partial_t C={}&D_C\Delta C+(1-\rho_C)v_2-d_CC+\eta_Cv_3.
+  \label{eq:minimalpde}
+\end{align}
+Disabling predation sets $v_3=0$; fixing $\rho_C=0$ yields the simpler $-v_2,+v_2$ terms. In evolving C1, $\rho_C(0)=0$ but may change, so the general system is required.
+
+If $\rho_P=0$, producer uptake releases no $B$; absent other $B$ sources and predation products, a $B$-dependent consumer loses biomass. Without predation, its homogeneous per-capita reaction growth and threshold are
+\begin{equation}
+  s_C(B;\Theta)=(1-\rho_C)k_CB-d_C,
+  \qquad B_{\mathrm{crit}}=\frac{d_C}{(1-\rho_C)k_C}
+  \quad\big((1-\rho_C)k_C>0\big).
+  \label{eq:invasion_threshold}
+\end{equation}
+For $\rho_C=0$, $B_{\mathrm{crit}}=d_C/k_C$; if $(1-\rho_C)k_C=0$ and $d_C>0$, uptake cannot support growth. This is an instantaneous homogeneous threshold, not a coexistence criterion. Predation adds $\eta_Cp_{CP}P$ to the local consumer growth rate.
+
+\section{Population-level trait evolution}
+\label{sec:traits}
+
+Each population has averaged traits $\theta_i=(k_i,\rho_i,\eta_i,\mathrm{affinity}_i)$, updated only at scheduled times
+\begin{equation}
+  t_n^{\mathrm{evo}}=t_0+n\Delta t_{\mathrm{evo}}
+  \label{eq:evo_times}
+\end{equation}
+For trait component $h$,
+\begin{equation}
+  \theta_{i,h}^{n+1}=\operatorname{clip}_{[\ell_h,u_h]}
+  \left(\theta_{i,h}^{n}+b_{i,h}\Delta t_{\mathrm{evo}}
+  +\sigma_{i,h}\sqrt{\Delta t_{\mathrm{evo}}}\,\xi_{i,h}^{n}\right),
+  \label{eq:trait_update}
+\end{equation}
+with independent standard-normal draws $\xi_{i,h}^{n}$. Directed updates omit noise; stochastic updates retain it. Every active population has its own seeded random stream and traits are constant between ticks. In C1, $\rho_C$ also evolves.
+
+The model assumes homogeneous effective traits within each field. The update rule is imposed noise/drift, not a population-genetic derivation of natural selection; ecological growth and losses depend on the resulting parameters.
+
+Trait updates rebuild the active reaction table but preserve the field list:
+\begin{equation}
+  \Theta^-\mapsto\Theta^+,
+  \qquad N(t^+)=N(t^-).
+  \label{eq:no_birth_mutation}
+\end{equation}
+Thus trait variation cannot itself be interpreted as speciation.
+
+\section{Spatial isolation and operational speciation}
+\label{sec:speciation}
+
+\subsection{Detection of persistent separation}
+
+For each population, define its threshold-active region
+\begin{equation}
+  \Omega_i^{\mathrm{act}}(t)=
+  \{x\in\Omega:n_i(x,t)>\varepsilon_{\mathrm{split}}\}.
+  \label{eq:active}
+\end{equation}
+At prescribed times, the detector finds face-connected above-threshold grid components, filters them by mass and optional distance, and matches them between checks by overlap. Ambiguous matches reset persistence. A daughter already fragmented at birth must first cease to meet the split criteria before another isolation episode is counted. Connectivity between checks is unobserved.
+
+A split occurs after qualifying components persist for $\tau_{\mathrm{split}}$. This is threshold separation, not necessarily disconnected mathematical support: diffusion may leave low-density connecting tails.
+
+\subsection{Field partition and inheritance}
+
+At a split, let $n_i^-$ be the parent field and $q\geq2$ the detected component count. Choose nonnegative smooth weights satisfying
+\begin{equation}
+  w_h(x)\geq0,\qquad\sum_{h=1}^{q}w_h(x)=1.
+  \label{eq:weights}
+\end{equation}
+The target daughter fields are
+\begin{equation}
+  n_{i_h}^{+,\mathrm{target}}(x)=w_h(x)n_i^-(x),
+  \qquad h=1,\ldots,q.
+  \label{eq:partition}
+\end{equation}
+The algorithm constructs normalized distance-based weights on the projection grid, distributing low-density tails smoothly. Their sum is one at the construction nodes.
+
+\begin{proposition}[Mass-preserving spatial partition]
+If the weights satisfy~\eqref{eq:weights}, then the target daughter fields satisfy
+\begin{equation}
+  \sum_{h=1}^{q}n_{i_h}^{+,\mathrm{target}}(x)=n_i^-(x)
+  \quad\text{for every }x,
+  \label{eq:partition_identity}
+\end{equation}
+and the spatial integral is preserved.
+\end{proposition}
+\begin{proof}
+Equation~\eqref{eq:partition} gives $\sum_h w_h n_i^-=n_i^-$; integrate over $\Omega$.
+$\sum_h n_{i_h}^{+,\mathrm{target}}
+=(\sum_h w_h)n_i^-=n_i^-$. Integration over $\Omega$ yields the mass identity.
+\end{proof}
+
+The identity is exact for targets; individually projected daughters may have truncation error and negative tails. Descendants inherit their parent's current traits:
+\begin{equation}
+  \theta_{i_1}(t^+)=\cdots=\theta_{i_q}(t^+)=\theta_i(t^-).
+  \label{eq:inheritance}
+\end{equation}
+They obtain separate IDs and random streams and may subsequently diverge. Replacing one parent by $q$ daughters gives
+\begin{equation}
+  N(t^+)=N(t^-)-1+q.
+  \label{eq:dimchange}
+\end{equation}
+Only splitting increases field count. Extinction is flagged diagnostically, without deleting a field.
+
+\section{Galerkin spectral reduction}
+\label{sec:galerkin}
+
+With fixed fields and frozen traits, expand $U$ in Neumann cosine modes
+\begin{align}
+  U_\alpha^{K}(x,t)
+   &=\sum_{k\in\K_K} a_{\alpha k}(t)\phi_k(x),\label{eq:galerkin_field}\\
+  \phi_k(x)&=\prod_{\ell=1}^{d}
+     \cos\left(\frac{\pi k_\ell x_\ell}{L_\ell}\right),\qquad
+  \K_K=\{0,\ldots,K\}^{d}.
+\end{align}
+The Laplacian eigenvalues are
+\begin{equation}
+  \Delta\phi_k=-\nu_k\phi_k,\qquad
+  \nu_k=\sum_{\ell=1}^{d}
+  \left(\frac{\pi k_\ell}{L_\ell}\right)^2.
+  \label{eq:lap}
+\end{equation}
+For the continuous $L^2$ product and $\omega_k=\|\phi_k\|_{L^2}^2$, the ideal Galerkin equations are
+\begin{equation}
+  {\dot a_{\alpha k}=-D_\alpha\nu_k a_{\alpha k}
+  +\frac{\langle R_\alpha(U^K;\Theta),\phi_k\rangle}{\omega_k}.}
+  \label{eq:galerkin_ode}
+\end{equation}
+There are $(m+N)(K+1)^d$ ODE coefficients. In the implementation, fields and reaction terms are evaluated on tensor-product cosine midpoint nodes and projected with a \emph{discrete cosine transform} $\Pi_{K,G}$, rather than separately evaluating continuous integrals. The grid requirement is
+\begin{equation}
+  2G_\ell>(p+1)K
+  \label{eq:grid_condition}
+\end{equation}
+per axis, where $G_\ell$ denotes node count and $p$ the highest reaction-polynomial degree. This controls the discrete polynomial projection, not spectral truncation, positivity, or event sensitivity. The system uses adaptive \texttt{solve\_ivp} (\texttt{RK45}, \texttt{Radau}, or \texttt{BDF}) \cite{canuto2006,trefethen2000,hairer1996}. The last mode index varies fastest in stored arrays.
+
+Output sampling intervals are distinct from adaptive solver steps.
+
+\section{Segmented dynamics and changing field dimension}
+\label{sec:segmented}
+
+On each structural stage $I_r=(t_r,t_{r+1})$ the field count is fixed, but traits can change at discrete ticks. The intervening fixed-parameter dynamics is
+\begin{equation}
+  \dot a=G_{r,h}(a;\Theta_{r,h}),
+  \label{eq:subinterval}
+\end{equation}
+Trait updates preserve $\dim a$; only splitting changes it.
+
+At a split, reconstruct the parent fields, partition them, and project the daughters:
+\begin{equation}
+  a_r(t_{r+1}^-)
+    \xrightarrow{\mathcal R_K}U^-
+    \xrightarrow{\E_r}U^+
+    \xrightarrow{\Pi_K}a_{r+1}(t_{r+1}^+).
+  \label{eq:event_pipeline}
+\end{equation}
+The reaction network and ODE are rebuilt for the new population list, defining a hybrid composition of flows, parameter updates, and structural maps \cite{goebel2012}.
+
+\subsection{Event order and state provenance}
+\label{sec:event-order}
+
+At an observation endpoint, the left-hand state is saved first. If a trait tick coincides with a split check, traits update next and are inherited by any daughters; the pre-event sample still belongs to the preceding parameter epoch.
+
+A split ends one segment and begins another at the \emph{same physical time}. The archive therefore indexes states by time, structural stage $r$, and trait epoch $h$. Equal-time pre- and post-event samples are distinct and must not be combined when summing masses.
+
+\begin{proposition}[Aggregate projection identity at a split]
+Let $n_i^-$ be in the retained cosine space, and let $\Pi_K$ be a linear projection that is the identity there (exact or implemented midpoint transform). For weights summing to one pointwise or at sampled nodes, daughter coefficients $a_{i_h}^+=\Pi_K(w_hn_i^-)$ satisfy
+\begin{equation}
+   \sum_{h=1}^{q}a_{i_h}^{+}=a_i^{-}
+   \label{eq:coeffidentity}
+\end{equation}
+in exact arithmetic, independently of daughter-specific truncation errors.
+\end{proposition}
+\begin{proof}
+By linearity, $\sum_h a_{i_h}^+=\Pi_K(\sum_h w_h n_i^-)=\Pi_Kn_i^-=a_i^-.$
+$\sum_h a_{i_h}^{+}=\Pi_K(\sum_h w_h n_i^-)
+=\Pi_K n_i^-=a_i^-$. The final equality follows since $n_i^-$ already belongs to the retained space.
+\end{proof}
+
+This identity preserves the aggregate reconstruction, not the accuracy of each daughter profile. Numerically it holds up to roundoff.
+
+\section{Genealogical, metabolic, and trophic graphs}
+
+Three directed structures are recorded:
+
+\begin{enumerate}
+\item The \emph{reaction hypergraph} records formal chemical and biomass conversions encoded in the columns of $S$.
+\item The \emph{trophic graph} has directed prey-to-consumer edges $j\to i$, with weights~\eqref{eq:trophic_weight} determined by the state and effective traits.
+\item The \emph{genealogical graph} records a parent-to-descendant edge each time a spatial split replaces one population field by two or more daughters.
+\end{enumerate}
+
+Genealogy is determined by splitting, not similarity of traits; descendants inherit parameters but obtain independent IDs and histories. The archive records event times, locations, and inherited traits.
+
+After splitting, the reaction table and diagonal diffusion matrix are rebuilt with the daughter fields.
+
+\section{Mass balance and admissible states}
+\label{sec:balance}
+
+Define total formal mass
+\begin{equation}
+  M(t)=\int_\Omega\boldsymbol{1}^\top U(x,t)\,\dd x.
+  \label{eq:mass}
+\end{equation}
+Neumann boundary conditions imply
+\begin{equation}
+  \frac{\dd M}{\dd t}
+  =\int_\Omega\boldsymbol{1}^\top S(\Theta)v(U;\Theta)\,\dd x.
+  \label{eq:massbalance}
+\end{equation}
+Only external columns change total mass. With chemicals $A,B$ and all current descendants,
+\begin{equation}
+  \frac{\dd M}{\dd t}
+  =\int_\Omega\left(I_A+I_B-\lambda_A A-\lambda_B B
+      -\sum_{i\in\mathcal P(t)}d_i n_i\right)\,\dd x,
+  \label{eq:minmass}
+\end{equation}
+where $\mathcal P(t)$ is the active population list and $I_B=0$ in the experiments.
+
+The zero cosine mode determines $M_K=|\Omega|\sum_\alpha a_{\alpha,0}$. Accumulated external exchanges $Q$ give the diagnostic
+\begin{equation}
+  \mathcal R_M(t)=M_K(t)-M_K(t_0)-Q(t),
+  \qquad
+  \dot Q=\int_\Omega\boldsymbol{1}^\top S_{\rm ext}v_{\rm ext}\,\dd x.
+  \label{eq:residual}
+\end{equation}
+This residual tests numerical mass accounting, not proximity to an exact PDE solution; split-event mass is checked separately.
+
+Mass-action losses contain the depleted field as a kinetic factor, making the reaction term quasi-positive. Nonnegative continuous solutions are compatible with diagonal diffusion under standard existence assumptions; truncated cosine reconstructions, however, can have negative oscillations and are monitored numerically.
+
+Formal mass is not elemental or energy conservation \cite{sterner2002}.
+
+\section{Local equilibrium and spectral analysis}
+\label{sec:spectrum}
+
+For frozen traits and fixed fields, homogeneous kinetics is
+\begin{equation}
+  \dot u=R(u;\Theta)=S(\Theta)v(u;\Theta).
+  \label{eq:homogeneous}
+\end{equation}
+At an equilibrium $u^*$ with $R(u^*;\Theta)=0$, linearization gives
+\begin{equation}
+  \partial_t\delta U=D\Delta\delta U+J\delta U,
+  \qquad J=\frac{\partial R}{\partial U}(u^*;\Theta).
+  \label{eq:linearization}
+\end{equation}
+A cosine perturbation mode obeys
+\begin{equation}
+  {\frac{\dd}{\dd t}\delta a_k
+  =A_k\delta a_k,\qquad A_k=J-\nu_kD.}
+  \label{eq:Ak}
+\end{equation}
+Its eigenvalues and eigenvectors satisfy
+\begin{equation}
+  \det(A_k-\lambda I)=0,
+  \qquad A_k v_k=\lambda_k v_k.
+  \label{eq:eigs}
+\end{equation}
+The leading real part diagnoses linear stability of the \emph{retained} modes; eigenpair residuals check numerical accuracy. Modal evolution is
+\begin{equation}
+  \delta a_k(t)=e^{A_k(t-t_0)}\delta a_k(t_0).
+  \label{eq:expm}
+\end{equation}
+The matrix exponential remains valid for nonnormal or nondiagonalizable $A_k$.
+
+Equilibria and modal spectra are exported at \emph{stage entry}, together with time, active IDs, traits, and epoch metadata. Trait updates within a stage alter $J$ without triggering a new automatic spectrum; such epochs require a separate frozen-parameter calculation.
+
+Equation~\eqref{eq:Ak} assumes homogeneous equilibrium and frozen traits; nonuniform backgrounds couple modes. Across splits, the dimensions of $J$ and $A_k$ change, so spectra from different stages do not belong to one fixed operator.
+
+\section{Numerical verification protocol}
+\label{sec:verification}
+
+Numerical checks separate solution agreement from structural-event consistency. Compare resolutions by
+\begin{equation}
+  E_K(t)=\|U_K(t)-U_{K_{\mathrm{ref}}}(t)\|_{L^2(\Omega)},
+  \label{eq:Ek}
+\end{equation}
+using identical initial profiles, comparable times, and lineage aggregation when field lists differ. Temporal checks vary solver bounds at fixed $K$, not output-frame frequency.
+
+For a split, define the reconstruction errors
+\begin{align}
+ E_{\mathrm{sum}}&=\left\|\sum_h n_{i_h}^+-n_i^-\right\|_{L^2},\\
+ E_{\mathrm{mass}}&=\left|\sum_h\int_\Omega n_{i_h}^+\,\dd x-
+              \int_\Omega n_i^-\,\dd x\right|,\\
+ E_{\mathrm{daughter}}&=\left(\sum_h
+     \|n_{i_h}^+-w_h n_i^-\|_{L^2}^2\right)^{1/2}.
+ \label{eq:eventerrors}
+\end{align}
+The first two errors measure preservation of the aggregate and its mass; the third measures individual daughter reprojection. They use the discrete cosine-grid $L^2$ norm. Event count and time also depend on threshold, grid sampling, and persistence rules.
+
+
+\section{Numerical experiments and results}
+\label{sec:numerics}
+
+\subsection{Numerical setup and controlled pairs}
+
+Four archived $t=100$ runs form two fixed-trait/stochastic pairs on $\Omega=(0,4)\times(0,3)$ with $K=16$, midpoint grid $80\times64$, and RK45 tolerances $(10^{-7},10^{-9})$, maximum step $0.08$. Trait updates, when enabled, occur every $0.5$ time units, with zero directed drift and seed $2718$. Noise intensities differ between the pairs: producer $(\sigma_k,\sigma_\rho)=(0.025,0.015)$ for ellipses, versus $(0.080,0.045)$ for P and C in C1. Other parameters are retained in the input JSON.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Paired 2D experiments, each with trait evolution off and on.}
+\label{tab:experiment_settings}
+\begin{tabular}{@{}p{3.05cm}p{4.7cm}p{4.7cm}@{}}
+\toprule
+Property & Two elliptical producer patches & C1: metabolism and predation \\
+\midrule
+Initial producer field $P_0$ & Sum of two rotated Gaussian ellipses, background $0.015$ & $0.18+0.16\cos(2\pi x/4)$ \\
+Initial $A,B,C$ & $A=1,\ B=0,\ C=0$ & $A=1,\ B=0,\ C=0.1$ \\
+Predation $C\to P$ & Disabled & Enabled \\
+Split threshold $\varepsilon$ & $0.12$ & $0.16$ \\
+Isolation persistence $\tau_{\rm split}$ & $1.0$ & $1.0$ \\
+Isolation checks & Every $0.20$ & Every $0.25$ \\
+Saved frames & Every $0.20$ & Every $0.50$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The ellipse field has centers $(1.00,1.95)$ and $(3.00,1.10)$, amplitudes $0.40,0.44$, widths $(0.42,0.22)$ and $(0.48,0.24)$, and rotations $18^\circ,-22^\circ$. The threshold-active patches are separate initially: this tests persistent-isolation splitting, not spontaneous fragmentation. C1 uses the specified cosine initial state, longer evolution, and predation; its $\rho_C$ can evolve from zero.
+
+\subsection{Spatial division of initially isolated biomass}
+
+In both ellipse runs $P$ splits into \texttt{sp\_0002} and \texttt{sp\_0003} at $t=1$ (Fig.~\ref{fig:ellipse_split}). The initial geometry has relative $L^2$ projection error $3.749\times10^{-3}$ and maximum absolute error $7.231\times10^{-3}$. These are distinct from the event-sum residual.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.90\linewidth]{figure1_ellipse_split.png}
+\caption{Two-ellipse fixed-trait control at $t=1$: parent, daughters, and their sum (common color scale). The two active regions were separate initially.}
+\label{fig:ellipse_split}
+\end{figure}
+
+\subsection{Long-term dynamics with stochastic metabolic evolution}
+
+Both C1 runs split $P$ at $t=1$ and $C$ at $t=3.25$. The stochastic run also splits \texttt{sp\_0003} into \texttt{sp\_0006} and \texttt{sp\_0007} at $t=45.75$ (Fig.~\ref{fig:c1_event}), reaching seven fields rather than six. This event concerns seed $2718$ only; trait variation began before the first split.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.90\linewidth]{figure2_c1_additional_split.png}
+\caption{Additional split at $t=45.75$ in stochastic C1: parent, daughters, and sum. No matching event occurs in its fixed-trait control.}
+\label{fig:c1_event}
+\end{figure}
+
+Across splits, lineage mass is $M_{\mathcal L}(t)=\sum_{i\in\mathcal L(t)}\int_\Omega n_i\,\dd x$. Table~\ref{tab:outcomes} and Figs.~\ref{fig:c1_final}--\ref{fig:lineage_masses} compare the final aggregate states and histories. At $t=100$, the evolving/control mass ratios in C1 are $0.367$ for P and $0.122$ for C, for this one seed; they are not fitness estimates.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Splits and final lineage biomass at $t=100$, $K=16$; the ellipse consumer remains absent.}
+\label{tab:outcomes}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Experiment & Trait evolution & Split events & $M_P(100)$ & $M_C(100)$ \\
+\midrule
+Two ellipses & Off & 1 & 17.0087 & 0 \\
+Two ellipses & On & 1 & 17.7566 & 0 \\
+C1 with predation & Off & 2 & 0.9656 & 6.9263 \\
+C1 with predation & On & 3 & 0.3544 & 0.8453 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.87\linewidth]{figure3_c1_final_fields.png}
+\caption{Aggregated C1 producer (top) and consumer (bottom) fields at $t=100$: control (left), stochastic (right). Color scales agree within each lineage.}
+\label{fig:c1_final}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.91\linewidth]{figure4a_producer_mass.png}
+\par\smallskip
+\includegraphics[width=.91\linewidth]{figure4b_consumer_mass.png}
+\caption{C1 lineage biomasses through time, control versus stochastic: producers (top), consumers (bottom). Equal-time split frames are counted once (post-event state).}
+\label{fig:lineage_masses}
+\end{figure}
+
+\subsection{Reaction budgets and interpretation of biomass decline}
+
+For any lineage $\mathcal L$ with $M_{\mathcal L}>0$, the specific growth rate between events and reaction budget are
+\begin{equation}
+ r_{\mathcal L}(t)=\frac{\dot M_{\mathcal L}(t)}{M_{\mathcal L}(t)},\qquad
+ \dot M_{\mathcal L}=J_{\rm uptake}+J_{\rm trophic}-J_{\rm predation}-J_{\rm natural},
+ \label{eq:lineage_budget}
+\end{equation}
+Each $J$ is an integrated reaction contribution summed over active descendants; diffusion integrates to zero by Neumann conditions. Budgets are computed from archived reaction tables and fluxes, not finite differences. Before splitting, $\dot M_P=\int_\Omega[(1-\rho_P)v_1-v_3-d_PP]\,\dd x$ and $\dot M_C=\int_\Omega[(1-\rho_C)v_2+\eta_Cv_3-d_CC]\,\dd x$; after splitting, the same terms are aggregated by lineage.
+
+At $t=70$ in stochastic C1, P gains $0.01731$ from uptake but loses $0.01781$ to predation and $0.01100$ naturally ($\dot M_P=-0.01150$). C gains $0.01466$ from uptake and $0.00807$ trophically but loses $0.23575$ naturally ($\dot M_C=-0.21301$). By $t=100$, $\dot M_P=+0.04228$ while $\dot M_C=-0.04008$. The biomass decline is thus neither monotonic for both lineages nor evidence of fitness-maximizing selection.
+
+\subsection{Numerical accuracy and qualification}
+
+Table~\ref{tab:errors} separates global mass-balance, aggregate split, and individual daughter-projection diagnostics over $t\leq100$. These assess numerical consistency, not exact-PDE error. Initial ellipse projection has relative error $3.749\times10^{-3}$; the C1 cosine initial condition is represented up to roundoff.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Maximum mass-accounting and splitting diagnostics to $t=100$ (formal units); not exact-PDE error bounds.}
+\label{tab:errors}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Experiment & Traits & $\max|\mathcal R_M|$ & $\max E_{\rm sum}$ & $\max E_{\rm daughter}$ \\
+\midrule
+Two ellipses & Off & $2.84\times10^{-14}$ & $6.96\times10^{-16}$ & $7.43\times10^{-5}$ \\
+Two ellipses & On & $1.95\times10^{-14}$ & $6.76\times10^{-16}$ & $7.32\times10^{-5}$ \\
+C1 with predation & Off & $3.62\times10^{-14}$ & $1.95\times10^{-15}$ & $6.36\times10^{-6}$ \\
+C1 with predation & On & $4.69\times10^{-14}$ & $1.99\times10^{-15}$ & $6.46\times10^{-6}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Short refinements to $t=8$ (fixed-trait ellipses) and $t=50$ (stochastic C1) used $K=12,16,20,24$. The C1 $K=12$ run failed its negative-density check near $t=14.5$. For the full $[0,100]$ interval, all four pairs completed at $K=16,20$ with unchanged event times; $K=24$ completed for both ellipse cases and stochastic C1, but not for fixed-trait C1. All four also completed a step-bound check $0.08$ versus $0.04$ at $K=16$, with the same event times.
+
+Across different population lists, fields were summed by original P/C lineage. The maximum $L^2(\Omega)$ discrepancy over common stored times uses cosine weights $|\Omega|2^{-s(\mathbf{k})}$, counting equal-time event states once (post-event). Table~\ref{tab:fullcheck} reports inter-resolution and step-size \emph{differences}, not strict error bounds. For ellipses the largest resolution difference is at initialization.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Maximum $L^2$ differences over $0\leq t\leq100$ for lineage fields; same seed and model parameters. Step-bound refinement preserves event times.}
+\label{tab:fullcheck}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Experiment & Traits & $P$: $K16/K20$ & $C$: $K16/K20$ & $P$: steps $0.08/0.04$ \\
+\midrule
+Two ellipses & Off & $9.27\times10^{-4}$ & 0 & $1.97\times10^{-10}$ \\
+Two ellipses & On & $9.27\times10^{-4}$ & 0 & $2.09\times10^{-10}$ \\
+C1 with predation & Off & $1.96\times10^{-4}$ & $2.82\times10^{-5}$ & $9.33\times10^{-12}$ \\
+C1 with predation & On & $2.57\times10^{-4}$ & $4.93\times10^{-5}$ & $2.57\times10^{-11}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For stochastic C1, the $K16/K20$ to $K20/K24$ maxima decrease from $2.57\times10^{-4}$ to $2.73\times10^{-5}$ (P), and from $4.93\times10^{-5}$ to $4.90\times10^{-6}$ (C). Event times remain $1,3.25,45.75$.
+
+\subsection{Pilot sensitivity to the stochastic seed}
+
+For C1, we compared nine seeds ($1001$--$1008$, $2718$) at $K=16$, $t=100$. Final producer biomass ranges $0.0503$--$1.5880$ (median $0.4006$), consumer biomass $0.8453$--$14.6559$ (median $5.2407$). Two runs have a third split: seed $1007$ at $t=28$ and seed $2718$ at $t=45.75$; seed $1008$ shifts the second split to $t=3.50$. These counts are exploratory, not reliable event probabilities.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.48\linewidth]{figure5a_seed_P.png}\hfill
+\includegraphics[width=.48\linewidth]{figure5b_seed_C.png}
+\caption{Nine C1 realizations at $t=100$, $K=16$. Dots are seeds; dashed lines show the fixed-trait control.}
+\label{fig:seed_sensitivity}
+\end{figure}
+
+The highlighted seed $2718$ has the lowest final consumer biomass of this small ensemble; it should not be presented as a typical outcome.
+
+\section{Storage, reconstruction, and reproducibility}
+
+A run stores segmented \texttt{NPZ} coefficients, input configuration, reaction tables, trait histories, event records, and genealogy. Geometric initial conditions also have resolved modal coefficients and a projection report. Archive fields include time, stage, IDs, geometry, and mode indices; masses follow from zero modes, while displayed extrema are sampled estimates.
+
+The archive records seeds, trait schedules, solver tolerances, and parameters. Spectral exports include stage-entry metadata and selected equations. Reaction tables used by the integrator are authoritative for flux reconstruction.
+
+\subsection{Event-resolved field visualization}
+
+The offline viewer reconstructs 1D curves, 2D maps, or 3D slices from stored coefficients, with field scales, statistics, traits, and events; the PDE is not reintegrated.
+
+Frame-wise PNG and a CSV manifest preserve time, stage, epoch, IDs, and event metadata. Equal-time pre-/post-split frames remain separate. Display resolution is independent of Galerkin $K$.
+
+\section{Limitations}
+
+Each population is one biomass field with averaged traits and a fixed scalar nutritional signature. The model omits intracellular chemistry, explicit genotypes, reproductive isolation, thermodynamic potentials, and elemental composition.
+
+Trait noise is prescribed, not derived natural selection; threshold-based speciation is operational. Stable coexistence or niche formation is not guaranteed.
+
+Numerical restrictions include Neumann rectangles, finite cosine truncation, possible negative reconstruction tails, and threshold-sensitive split events. Rearming and same-type capture are conventions; 3D cost grows with $(K+1)^3$ per field. The full-interval checks are empirical; the fixed-trait C1 $K=24$ run is incomplete. Nine seeds are not sufficient to estimate event probabilities, and split-threshold sensitivity remains untested.
+
+\section{Discussion}
+
+Metabolic and trophic processes share one stoichiometric material-flow network; genealogy separately records spatial descent.
+
+Trait updates alter kinetics without new state variables, whereas persistent spatial disconnection creates separately evolving descendants. Equal-time states from different stages must remain distinct in the archive.
+
+The paired experiments show mass-consistent splitting and different fixed-/stochastic-trait trajectories. One seed exhibits additional splitting and lower final biomass, while the nine-seed study reveals substantial variation. Refinements support numerical agreement for completed cases but cannot prove convergence or general speciation frequencies. Neither adaptation nor new niches are established.
+
+\section{Conclusion}
+
+We formulated a stoichiometric reaction--diffusion model with trait changes at fixed dimension and mass-preserving spatial splits that add descendant fields. Segmented cosine Galerkin integration, lineage tracking, and reaction budgets explain the selected numerical trajectories. Two controlled pairs demonstrate structural splitting and sensitivity to stochastic metabolism; full-interval refinements and nine seed realizations qualify these results. The model does not yet establish natural selection or spontaneous niche formation.
+
+
+\section{Code and data availability}
+
+The study uses the four archived \texttt{EXPERIMENT\_1} (ellipses) and \texttt{EXPERIMENT\_2} (C1) fixed-/stochastic-trait runs, their JSON files, and event/reaction records. Figures were reconstructed from stored Galerkin coefficients. Repository and Zenodo links will be supplied on release.
+
+\section{AI-assisted development disclosure}
+
+ChatGPT (OpenAI) assisted software development and documentation. The author is responsible for the formulation, numerical verification, interpretation, and final approval; the disclosure should be confirmed before deposit.
+
+% Preserve separately the software verification results and ecological findings.
+
+\begingroup\raggedright
+\begin{thebibliography}{99}
+\bibitem{sterner2002}
+R. W. Sterner and J. J. Elser,
+\textit{Ecological Stoichiometry: The Biology of Elements from Molecules to the Biosphere},
+Princeton University Press, 2002.
+\bibitem{goldford2018}
+J. E. Goldford et al.,
+``Emergent simplicity in microbial community assembly,''
+\textit{Science}, vol. 361, no. 6401, pp. 469--474, 2018.
+doi:10.1126/science.aat1168.
+\bibitem{murray2003}
+J. D. Murray,
+\textit{Mathematical Biology II: Spatial Models and Biomedical Applications},
+3rd ed., Springer, 2003. doi:10.1007/b98869.
+\bibitem{canuto2006}
+C. Canuto, M. Y. Hussaini, A. Quarteroni, and T. A. Zang,
+\textit{Spectral Methods: Fundamentals in Single Domains},
+Springer, 2006. doi:10.1007/978-3-540-30726-6.
+\bibitem{trefethen2000}
+L. N. Trefethen, \textit{Spectral Methods in MATLAB}, SIAM, 2000.
+doi:10.1137/1.9780898719598.
+\bibitem{hairer1996}
+E. Hairer and G. Wanner,
+\textit{Solving Ordinary Differential Equations II: Stiff and Differential-Algebraic Problems},
+Springer, 1996. doi:10.1007/978-3-642-05221-7.
+\bibitem{goebel2012}
+R. Goebel, R. G. Sanfelice, and A. R. Teel,
+\textit{Hybrid Dynamical Systems: Modeling, Stability, and Robustness},
+Princeton University Press, 2012.
+doi:10.23943/princeton/9780691153896.001.0001.
+\bibitem{podpriatov2026}
+O. Podpriatov,
+``Modular spectral system for spatial dynamics with event-driven dimension change,''
+manuscript and accompanying software release, October 2026.
+\end{thebibliography}
+\endgroup
+
+\end{document}

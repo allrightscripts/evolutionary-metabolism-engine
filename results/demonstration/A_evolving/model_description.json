@@ -1,0 +1,15 @@
+{
+  "version": "0.1",
+  "boundary": "Neumann",
+  "spatial_dimension": 1,
+  "initial_fields": [
+    "A",
+    "B",
+    "P",
+    "C"
+  ],
+  "unit": "common arbitrary mass / length",
+  "numpy": "2.3.5",
+  "scipy": "1.17.0",
+  "profile_basis": "cos(pi*k*x/L)"
+}

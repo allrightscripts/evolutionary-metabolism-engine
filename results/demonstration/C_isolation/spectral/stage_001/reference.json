@@ -1,0 +1,50 @@
+{
+  "stage": 1,
+  "time": 1.0,
+  "epoch": 2,
+  "reference": "fixed homogeneous kinetics at structural stage entry",
+  "populations": [
+    {
+      "id": "sp_0001",
+      "kind": "producer",
+      "substrate": "A",
+      "product": "B",
+      "q": 1.0,
+      "diffusion": 0.001,
+      "death": 0.07,
+      "k": 0.710414684623313,
+      "rho": 0.1585985350893298,
+      "eta": 0.5859569759756661,
+      "affinity": 0.18452109229474215,
+      "profile": [
+        0.2,
+        0.195,
+        2
+      ]
+    },
+    {
+      "id": "sp_0002",
+      "kind": "producer",
+      "substrate": "A",
+      "product": "B",
+      "q": 1.0,
+      "diffusion": 0.001,
+      "death": 0.07,
+      "k": 0.710414684623313,
+      "rho": 0.1585985350893298,
+      "eta": 0.5859569759756661,
+      "affinity": 0.18452109229474215,
+      "profile": [
+        0.2,
+        0.195,
+        2
+      ]
+    }
+  ],
+  "fields": [
+    "A",
+    "B",
+    "sp_0001",
+    "sp_0002"
+  ]
+}
