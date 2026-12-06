@@ -1,4 +1,4 @@
-# Evolutionary Metabolism Engine v0.3 Stable
+# Evolutionary Metabolism Engine v1.0 Stable
 
 A standalone Python model of a chemical environment and evolving biomass fields on a line, rectangle or box. Scheduled updates change the metabolic traits of each population. Persistent spatial isolation can split one population into several independent fields.
 
